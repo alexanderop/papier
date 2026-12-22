@@ -5,6 +5,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.unit.dp
+import io.github.alexanderop.papier.app.elm.Sheet
+import io.github.alexanderop.papier.core.Book
 import io.github.alexanderop.papier.app.elm.Msg
 import io.github.alexanderop.papier.app.elm.Page
 import io.github.alexanderop.papier.app.elm.Tab
@@ -27,7 +29,8 @@ class LayoutScreenTest {
         val problems = mutableListOf<String>()
         val stops = Tab.entries.map { Msg.Nav.Select(it) } +
             listOf(Page.BookPage("hail"), Page.BookPage("piranesi"), Page.Add, Page.Pile, Page.Edit("hail"), Page.Settings, Page.Cards, Page.Medals).map { Msg.Nav.Open(it) } +
-            listOf(Msg.Session.Start("hail"), Msg.Nav.ShowJournal(false))
+            listOf(Msg.Session.Start("hail"), Msg.Nav.ShowJournal(false),
+                Msg.Nav.Show(Sheet.Track(Book("", "Homunculus 1"))), Msg.Books.Track("Homunculus", 1, 10, 4))
         for (stop in stops) {
             screen.runOnUiThread { Papier.dispatch(stop) }
             screen.waitForIdle()

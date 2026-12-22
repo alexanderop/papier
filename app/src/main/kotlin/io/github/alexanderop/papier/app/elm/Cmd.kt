@@ -17,6 +17,7 @@ sealed interface Cmd {
     data class Save(val state: AppState) : Cmd
     data class After(val millis: Long, val msg: Msg) : Cmd
     data class Search(val request: String, val query: String) : Cmd
+    data class FindSeries(val request: String, val isbn: String, val englishTitle: String? = null) : Cmd
     data class LookUp(val isbn: String) : Cmd
     data class FetchDetails(val source: String?, val work: String?) : Cmd
     data class FindCovers(val work: String) : Cmd

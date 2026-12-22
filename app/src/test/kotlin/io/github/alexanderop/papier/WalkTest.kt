@@ -38,7 +38,11 @@ class WalkTest {
         val text = listOf("", "  ", "Words", "x".repeat(50)).random(this)
         val snack = step.snackbar?.onAction
         if (snack != null && nextInt(4) == 0) return snack
-        return when (nextInt(62)) {
+        return when (nextInt(66)) {
+            62 -> Msg.Books.Ownership(id)
+            63 -> Msg.Books.Ungroup(book.volume?.group ?: "missing")
+            64 -> Msg.Find.SeriesFound(model.seriesRequest ?: "stale", emptyList())
+            65 -> if (model.nav.sheet is Sheet.Track) Msg.Books.Track("Book", 1, 3, 2) else Msg.Nav.Show(Sheet.Track(book))
             0 -> Msg.App.Foreground(nextBoolean()); 1 -> Msg.App.Background; 2 -> Msg.App.Tick
             3 -> Msg.App.CoverReady(coverById(nextInt(1, 5))); 4 -> Msg.App.CoverMissing(coverById(nextInt(1, 5))); 5 -> Msg.App.NotificationsAnswered(nextBoolean())
             6 -> Msg.Nav.Select(Tab.entries.random(this))

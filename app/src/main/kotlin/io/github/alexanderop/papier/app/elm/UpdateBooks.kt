@@ -34,6 +34,11 @@ internal fun bookOf(candidate: Candidate, shelf: Shelf, env: Env): Book = Book(
 )
 
 internal fun books(msg: Msg.Books, model: Model, env: Env): Next = when (msg) {
+    is Msg.Books.Track -> trackSeries(model, msg, env)
+    is Msg.Books.Ownership -> model.changed(msg.id, "Ownership updated") { book ->
+        book.copy(volume = book.volume?.let { it.copy(owned = !it.owned) })
+    }
+    is Msg.Books.Ungroup -> ungroup(model, msg.group)
     is Msg.Books.Add -> {
         val same = owned(model.state.books, msg.book.edition.isbn, msg.book.title, msg.book.authors)
         if (same != null) model.withNav { copy(pages = pages + Page.BookPage(same.id), sheet = null) }.only(say("Already in your library"))

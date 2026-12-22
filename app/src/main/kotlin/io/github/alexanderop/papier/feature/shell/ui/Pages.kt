@@ -22,6 +22,8 @@ import io.github.alexanderop.papier.feature.home.ui.CardsPage
 import io.github.alexanderop.papier.feature.home.ui.TodayScreen
 import io.github.alexanderop.papier.feature.journal.ui.JournalScreen
 import io.github.alexanderop.papier.feature.journal.ui.NoteSheet
+import io.github.alexanderop.papier.feature.library.ui.SeriesScreen
+import io.github.alexanderop.papier.feature.library.ui.TrackSheet
 import io.github.alexanderop.papier.feature.library.ui.BookScreen
 import io.github.alexanderop.papier.feature.library.ui.CollectionsSheet
 import io.github.alexanderop.papier.feature.library.ui.CoverSheet
@@ -47,6 +49,7 @@ internal fun TabContent(tab: Tab, model: Model, dispatch: (Msg) -> Unit) = when 
 internal fun PageContent(page: Page, model: Model, version: String, dispatch: (Msg) -> Unit) {
     when (page) {
         is Page.BookPage -> model.book(page.id)?.let { BookScreen(model, it, dispatch) }
+        is Page.Series -> SeriesScreen(model, page.group, dispatch)
         Page.Add -> AddScreen(model, dispatch)
         Page.Pile -> PileScreen(model, dispatch)
         is Page.Edit -> EditPage(model, page, dispatch)
@@ -68,6 +71,7 @@ internal fun SheetHost(model: Model, dispatch: (Msg) -> Unit) {
         is Sheet.EditReading -> key(sheet) { ReadingSheet(model, sheet, dispatch) }
         is Sheet.WriteNote -> key(sheet.book, sheet.note) { NoteSheet(model, sheet, dispatch) }
         is Sheet.Isbn -> IsbnSheet(sheet, dispatch)
+        is Sheet.Track -> key(sheet.seed.id) { TrackSheet(model, sheet.seed, dispatch) }
         is Sheet.Preview -> PreviewSheet(sheet, dispatch)
         is Sheet.Collections -> CollectionsSheet(model, sheet, dispatch)
         is Sheet.Cover -> CoverSheet(model, sheet, dispatch)

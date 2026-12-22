@@ -41,6 +41,12 @@ internal fun BookScreen(model: Model, book: Book, dispatch: (Msg) -> Unit) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ScreenBottom)) {
             item(key = "hero") { Hero(book, model, dispatch) }
             item(key = "now") { Column(Modifier.padding(horizontal = ScreenInset), verticalArrangement = Arrangement.spacedBy(10.dp)) { Actions(book, model, dispatch) } }
+            item(key = "series") {
+                val volume = book.volume
+                ActionRow(Icons.Layers, volume?.name ?: "Track entire series", {
+                    dispatch(if (volume == null) Msg.Nav.Show(Sheet.Track(book)) else Msg.Nav.Open(Page.Series(volume.group)))
+                }, volume?.let { "Volume ${it.number} · View series" }, inset = ScreenInset)
+            }
             if (book.readings.isNotEmpty()) {
                 item(key = "readings") { SectionTitle(if (book.readings.size == 1) "Your reading" else "Your readings", Modifier.padding(horizontal = ScreenInset).padding(top = 12.dp)) }
                 items(book.readings.reversed(), key = { it.id }) { ReadingBlock(book, it, model.today, dispatch) }

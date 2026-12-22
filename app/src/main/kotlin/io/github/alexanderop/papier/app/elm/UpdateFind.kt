@@ -34,6 +34,8 @@ private fun preview(model: Model, book: Candidate): Next {
 }
 
 internal fun find(msg: Msg.Find, model: Model, env: Env): Next = when (msg) {
+    is Msg.Find.SeriesFound -> if (model.seriesRequest != msg.request || model.nav.sheet !is Sheet.Track) model.only()
+        else seriesFound(model, model.nav.sheet.seed, msg.books)
     is Msg.Find.Type -> searched(model, SearchEvent.Type(msg.text), env)
     Msg.Find.Submit -> searched(model, SearchEvent.Submit, env)
     is Msg.Find.Searched -> searched(model, SearchEvent.Answered(msg.request, msg.answer), env)
@@ -125,7 +127,7 @@ private fun looked(model: Model, msg: Msg.Find.Looked): Next {
     if (sheet?.code != msg.isbn || sheet.status != LookupStatus.LOOKING) return piled.only()
     fun status(status: LookupStatus) = piled.withNav { copy(sheet = sheet.copy(status = status)) }.only()
     return when (val answer = msg.answer) {
-        is LookupAnswer.Found -> preview(piled, answer.book).let { (next, _) -> next.only(feel(Feel.SUCCESS)) }
+        is LookupAnswer.Found -> fillVolume(piled, answer.book) ?: preview(piled, answer.book).let { (next, _) -> next.only(feel(Feel.SUCCESS)) }
         LookupAnswer.Unknown -> status(LookupStatus.UNKNOWN)
         LookupAnswer.Offline -> status(LookupStatus.OFFLINE)
         LookupAnswer.Failed -> status(LookupStatus.FAILED)

@@ -1,0 +1,220 @@
+{
+  "numFound": 53,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 53,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "title:\"Chainsaw Man\" language:eng",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": [
+        "藤本タツキ"
+      ],
+      "key": "/works/OL22142129W",
+      "number_of_pages_median": 192,
+      "title": "Chainsaw Man, Vol. 1",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL30165195M",
+            "title": "Chainsaw Man, Vol. 1",
+            "cover_i": 15768892,
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Viz Media"
+            ],
+            "isbn": [
+              "9781974709939",
+              "1974709930"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Tatsuki Fujimoto"
+      ],
+      "key": "/works/OL21902633W",
+      "number_of_pages_median": 192,
+      "title": "Chainsaw Man, Vol. 2",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL29872725M",
+            "title": "Chainsaw Man, Vol. 2",
+            "cover_i": 12794652,
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Viz Media"
+            ],
+            "isbn": [
+              "9781974709946",
+              "1974709949"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "藤本タツキ"
+      ],
+      "key": "/works/OL22001259W",
+      "number_of_pages_median": 192,
+      "title": "Chainsaw Man, Vol. 3",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL30009064M",
+            "title": "Chainsaw Man, Vol. 3",
+            "cover_i": 11272054,
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Viz Media"
+            ],
+            "isbn": [
+              "9781974709953",
+              "1974709957"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "藤本タツキ",
+        "Tatsuki Fujmoto",
+        "Judit Moreno",
+        "Tatsuki Fujmoto"
+      ],
+      "key": "/works/OL22017398W",
+      "number_of_pages_median": 192,
+      "title": "Chainsaw Man, Vol. 4",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL30032687M",
+            "title": "Chainsaw Man, Vol. 4",
+            "cover_i": 12794654,
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Viz Media"
+            ],
+            "isbn": [
+              "9781974717279",
+              "1974717275"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Tatsuki Fujimoto"
+      ],
+      "key": "/works/OL25803034W",
+      "number_of_pages_median": 192,
+      "title": "Chainsaw Man, Vol. 10",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL34786159M",
+            "title": "Chainsaw Man, Vol. 10",
+            "cover_i": 12794661,
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Viz Media"
+            ],
+            "isbn": [
+              "9781974725359",
+              "1974725359"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Tatsuki Fujimoto",
+        "Sakaku Hishikawa"
+      ],
+      "key": "/works/OL29330510W",
+      "title": "Chainsaw Man",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL40322813M",
+            "title": "Chainsaw Man",
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Viz Media"
+            ],
+            "isbn": [
+              "9781974738663",
+              "1974738663"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Alex DOXI"
+      ],
+      "key": "/works/OL27253091W",
+      "title": "Chainsaw Man",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL36987099M",
+            "title": "Chainsaw Man",
+            "language": [
+              "eng"
+            ],
+            "publisher": [
+              "Independently Published"
+            ],
+            "isbn": [
+              "9798788315195"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

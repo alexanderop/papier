@@ -53,6 +53,7 @@ the future is not offered. "Not sure" is an answer for a book read long ago.
 | Correct an entry | Tap it on the book's page. The pages of the entry after it follow. |
 | Time a session | Start session. Back leaves it running. Done reading opens the log with its minutes; closing that keeps the session paused. |
 | Add one book | Search, scan, photograph the front, type the ISBN or write it down. Each way ends in the same preview. |
+| Track a series | Open a book or scan preview, choose Track entire series, check the volume count and set Read through volume. Update series extends a run. Ownership is separate from reading. |
 | Add a shelf | Scan on and on. The camera opens again by itself, nothing is on a shelf until the button says so. |
 | Delete | At once, with Undo for eight seconds. Inside a sheet the button asks for a second tap. Undo is refused once the book has changed again. |
 | Replace everything | Restoring a backup asks first, and can be undone. |

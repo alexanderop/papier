@@ -176,6 +176,7 @@ object Papier {
                 is Cmd.Save -> storage.save(cmd.state)
                 is Cmd.After -> main.postDelayed({ dispatch(cmd.msg) }, cmd.millis)
                 is Cmd.Search -> catalog.search(cmd.request, cmd.query) { dispatch(Msg.Find.Searched(cmd.request, it)) }
+                is Cmd.FindSeries -> catalog.series(cmd.isbn, cmd.englishTitle) { dispatch(Msg.Find.SeriesFound(cmd.request, it)) }
                 is Cmd.LookUp -> catalog.lookUp(cmd.isbn) { dispatch(Msg.Find.Looked(cmd.isbn, it)) }
                 is Cmd.FetchDetails -> catalog.details(cmd.source, cmd.work) { dispatch(Msg.Find.Detailed(cmd.source, cmd.work, it)) }
                 is Cmd.FindCovers -> catalog.covers(cmd.work) { dispatch(Msg.Books.CoversFound(cmd.work, it)) }

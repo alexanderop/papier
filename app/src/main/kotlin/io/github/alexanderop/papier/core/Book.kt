@@ -97,6 +97,7 @@ data class Book(
     val collections: List<String> = emptyList(),
     val readings: List<Reading> = emptyList(),
     val notes: List<Note> = emptyList(),
+    val volume: Volume? = null,
 )
 
 /** A shelf the reader named. */
@@ -147,3 +148,9 @@ const val MAX_SECONDS = 24 * 60 * 60
 const val MAX_TITLE = 300
 const val MAX_TEXT = 20_000
 const val MAX_COLLECTION_NAME = 40
+
+const val MAX_VOLUMES = 1000
+
+/** A physical volume in one edition of a series. Ownership is independent of reading. */
+@Serializable
+data class Volume(val group: String, val name: String, val number: Int, val owned: Boolean = false)

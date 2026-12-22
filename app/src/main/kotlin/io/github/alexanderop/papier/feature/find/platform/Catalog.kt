@@ -4,6 +4,10 @@ import android.content.Context
 import android.util.Log
 import io.github.alexanderop.papier.BuildConfig
 import io.github.alexanderop.papier.core.coverKey
+import io.github.alexanderop.papier.feature.library.omnibusBooks
+import io.github.alexanderop.papier.feature.find.Candidate
+import io.github.alexanderop.papier.feature.find.seriesParent
+import io.github.alexanderop.papier.feature.find.seriesRecords
 import io.github.alexanderop.papier.feature.find.Details
 import io.github.alexanderop.papier.feature.find.LookupAnswer
 import io.github.alexanderop.papier.feature.find.SEARCH_FIELDS
@@ -83,6 +87,12 @@ class Catalog(context: Context) {
     /** Open Library first, its exact edition with it; the German National Library for what it does not know. */
     fun lookUp(isbn: String, done: (LookupAnswer) -> Unit) {
         scope.launch {
+            // Some physical omnibus pairs have no Open Library entry.
+            val pair = omnibusBooks(isbn).firstOrNull { it.edition.isbn == isbn }
+            if (pair != null) {
+                done(LookupAnswer.Found(Candidate(pair.title, pair.authors, pair.edition)))
+                return@launch
+            }
             val found = get("isbn", isbn, "$BASE/search.json?q=${encode("isbn:$isbn")}&limit=5&fields=${encode(SEARCH_FIELDS)}").let { searchAnswer(it.status, it.text, isbn) }
             done(
                 when (found) {
@@ -107,8 +117,27 @@ class Catalog(context: Context) {
         }
     }
 
+    fun series(isbn: String, englishTitle: String?, done: (List<Candidate>) -> Unit) {
+        scope.launch {
+            if (englishTitle != null) {
+                val query = encode("title:\"$englishTitle\" language:eng")
+                val response = get("series", isbn, "$BASE/search.json?q=$query&lang=en&limit=100&fields=${encode(SEARCH_FIELDS)}")
+                done((searchAnswer(response.status, response.text) as? SearchAnswer.Found)?.books.orEmpty())
+                return@launch
+            }
+            val parent = seriesParent(germanRecord(isbn).text)
+            if (parent == null) done(emptyList()) else {
+                val url = "$DNB?version=1.1&operation=searchRetrieve&query=${encode("partOf=$parent")}&recordSchema=MARC21-xml&maximumRecords=100"
+                done(seriesRecords(get("series", parent, url).text, parent, isbn))
+            }
+        }
+    }
+
     private suspend fun german(isbn: String): LookupAnswer =
-        get("dnb", isbn, "$DNB?version=1.1&operation=searchRetrieve&query=${encode("num=$isbn")}&recordSchema=MARC21-xml&maximumRecords=1").let { dnbAnswer(it.status, it.text, isbn) }
+        germanRecord(isbn).let { dnbAnswer(it.status, it.text, isbn) }
+
+    private suspend fun germanRecord(isbn: String): Answer =
+        get("dnb", isbn, "$DNB?version=1.1&operation=searchRetrieve&query=${encode("num=$isbn")}&recordSchema=MARC21-xml&maximumRecords=1")
 
     fun details(source: String?, work: String?, done: (Details) -> Unit) {
         scope.launch {

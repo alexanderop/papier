@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><version>1.1</version><numberOfRecords>10</numberOfRecords><records><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1286119359</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20240426102309.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">230413s2024    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755501800</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0180-0</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755501805</subfield>
+      <subfield code="9">3-7555-0180-5</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">5</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2024</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">307 Seiten, 25 ungezählte Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">15</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>1</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1286122155</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20240710220055.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">230413s2024    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755502036</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0203-6</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755502038</subfield>
+      <subfield code="9">3-7555-0203-8</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">6</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2024</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">circa 336 Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">16</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>2</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1308057571</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20240904220045.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">231031s2024    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755503606</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0360-6</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755503603</subfield>
+      <subfield code="9">3-7555-0360-3</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">7</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2024</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">circa 330 Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">17</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>3</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1308056761</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20250205220102.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">231031s2024    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755503613</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0361-3</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755503611</subfield>
+      <subfield code="9">3-7555-0361-1</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">8</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2024</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">205 Seiten, 122 ungezählte Seiten</subfield>
+      <subfield code="c">274 g</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">18</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>4</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1308058381</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20241002220035.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">231031s2024    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755503620</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0362-0</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">375550362X</subfield>
+      <subfield code="9">3-7555-0362-X</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">9</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2024</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">circa 330 Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">19</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>5</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1325712248</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20241204220035.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">240410s2024    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755504269</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0426-9</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">375550426X</subfield>
+      <subfield code="9">3-7555-0426-X</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">10</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2024</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">circa 350 Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">210</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>6</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1271455587</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20230830220250.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">221028s2023    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755501763</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0176-3</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755501767</subfield>
+      <subfield code="9">3-7555-0176-7</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">1</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2023</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">322 Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">11</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>7</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1271457342</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20231004220136.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">221028s2023    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755501770</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0177-0</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755501775</subfield>
+      <subfield code="9">3-7555-0177-5</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">2</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2023</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">192 Seiten, 152 ungezählte Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">12</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>8</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1271455536</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20240301123351.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">221028s2023    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755501787</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0178-7</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755501783</subfield>
+      <subfield code="9">3-7555-0178-3</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">3</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2023</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">336 ungezählte Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">13</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>9</recordPosition></record><record><recordSchema>MARC21-xml</recordSchema><recordPacking>xml</recordPacking><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <leader>00000pam a2200000 cc4500</leader>
+    <controlfield tag="001">1286122430</controlfield>
+    <controlfield tag="003">DE-101</controlfield>
+    <controlfield tag="005">20240228220344.0</controlfield>
+    <controlfield tag="007">tu</controlfield>
+    <controlfield tag="008">230413s2023    gw ||||| |||| 00||||ger  </controlfield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">9783755501794</subfield>
+      <subfield code="c">Broschur : EUR 12.00 (DE), EUR 12.40 (AT)</subfield>
+      <subfield code="9">978-3-7555-0179-4</subfield>
+    </datafield>
+    <datafield tag="020" ind1=" " ind2=" ">
+      <subfield code="a">3755501791</subfield>
+      <subfield code="9">3-7555-0179-1</subfield>
+    </datafield>
+    <datafield tag="041" ind1=" " ind2=" ">
+      <subfield code="a">ger</subfield>
+      <subfield code="h">jpn</subfield>
+    </datafield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="0">(DE-588)131921177</subfield>
+      <subfield code="0">https://d-nb.info/gnd/131921177</subfield>
+      <subfield code="0">(DE-101)131921177</subfield>
+      <subfield code="a">Yamamoto, Hideo</subfield>
+      <subfield code="d">1968-</subfield>
+      <subfield code="e">Künstler</subfield>
+      <subfield code="4">art</subfield>
+      <subfield code="2">gnd</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Homunculus</subfield>
+      <subfield code="n">4</subfield>
+      <subfield code="c">Hideo Yamamoto ; aus dem Japanischen von Monika Hammond</subfield>
+    </datafield>
+    <datafield tag="264" ind1="3" ind2="1">
+      <subfield code="a">Berlin</subfield>
+      <subfield code="b">Egmont Manga</subfield>
+      <subfield code="c">2023</subfield>
+    </datafield>
+    <datafield tag="300" ind1=" " ind2=" ">
+      <subfield code="a">321 Seiten, 9 ungezählte Seiten</subfield>
+    </datafield>
+    <datafield tag="773" ind1="0" ind2="8">
+      <subfield code="q">14</subfield>
+      <subfield code="w">(DE-101)129957730X</subfield>
+    </datafield>
+  </record></recordData><recordPosition>10</recordPosition></record></records><echoedSearchRetrieveRequest><version>1.1</version><query>partOf=129957730X</query><xQuery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><maximumRecords>100</maximumRecords><recordSchema>MARC21-xml</recordSchema></echoedSearchRetrieveRequest></searchRetrieveResponse>

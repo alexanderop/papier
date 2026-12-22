@@ -6,6 +6,10 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
+import io.github.alexanderop.papier.app.elm.asSeed
+import io.github.alexanderop.papier.feature.find.LookupAnswer
+import io.github.alexanderop.papier.feature.find.dnbAnswer
+import io.github.alexanderop.papier.answer
 import io.github.alexanderop.papier.app.elm.Msg
 import io.github.alexanderop.papier.app.elm.Page
 import io.github.alexanderop.papier.app.elm.Sheet
@@ -71,5 +75,19 @@ class PicturesTest {
         shot("sheet-finish", Msg.Nav.Show(Sheet.Finish("hail")))
         shot("sheet-quote", Msg.Nav.Show(Sheet.WriteNote("hail", kind = NoteKind.QUOTE)))
         save("recap", recapPicture(RuntimeEnvironment.getApplication(), statsOf(Papier.model.state.books, 2026), Papier.model.state.settings.accent))
+        val isbn = "9783755501763"
+        app.answers("dnb/$isbn", "series/129957730X")
+        val seed = (dnbAnswer(200, answer("dnb/$isbn"), isbn) as LookupAnswer.Found).book
+        screen.runOnUiThread { Papier.dispatch(Msg.Nav.Show(Sheet.Track(seed.asSeed()))) }
+        screen.await("Track 10 volumes")
+        repeat(4) { screen.tap("Increase read through volume") }
+        shot("series-setup")
+        screen.tap("Track 10 volumes")
+        screen.runOnUiThread {
+            for (book in Papier.model.state.books.filter { it.volume != null }) {
+                book.edition.cover?.let { Papier.dispatch(Msg.App.CoverReady(it)) }
+            }
+        }
+        shot("series")
     }
 }

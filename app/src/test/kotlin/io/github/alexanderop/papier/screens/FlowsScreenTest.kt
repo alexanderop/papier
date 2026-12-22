@@ -31,6 +31,35 @@ class FlowsScreenTest {
     private fun send(msg: Msg) { screen.runOnUiThread { Papier.dispatch(msg) }; screen.waitForIdle() }
     private fun field(label: String, text: String) { screen.onNodeWithText(label).performTextClearance(); screen.onNodeWithText(label).performTextInput(text); screen.waitForIdle() }
 
+    @Test fun `scan one volume, catch up on a series and continue from the library`() {
+        app.answers("isbn/9783755501763", "dnb/9783755501763", "series/129957730X")
+        app.camera { it(Msg.Find.Scanned("9783755501763")) }
+        screen.tap("Search by title")
+        screen.tap("Scan a barcode")
+        screen.await("Homunculus 1")
+        screen.tap("Track entire series")
+        screen.await("Track 10 volumes")
+        repeat(4) { screen.tap("Increase read through volume") }
+        screen.tap("Track 10 volumes")
+        screen.has("4 of 10 finished · 40%")
+        screen.tap("Not owned")
+        screen.has("Not owned · 9")
+        screen.back()
+        screen.has("4 of 10 read")
+        app.restart()
+        screen.tab("Library")
+        screen.tap("Homunculus")
+        screen.tap("Continue · Homunculus 5")
+        screen.has("Homunculus 5", "Log progress")
+        screen.back()
+        screen.tap("Update series")
+        screen.await("Mark all as read")
+        screen.tap("Mark all as read")
+        screen.tap("Save progress")
+        screen.has("10 of 10 finished · 100%")
+        assertEquals(10, persistedState().books.size)
+    }
+
     @Test fun `search, start, log, finish and rate a book, and find it after a restart`() {
         app.answers("search/dune", "record/books-OL7500941M", "record/works-OL893414W")
         screen.has("What are you reading?")

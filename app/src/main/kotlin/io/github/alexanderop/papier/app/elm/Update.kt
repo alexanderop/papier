@@ -57,7 +57,9 @@ fun update(msg: Msg, model: Model, env: Env): Next {
 private fun settled(model: Model): Model {
     val session = model.state.session
     val next = if (session == null || model.book(session.bookId)?.shelf == Shelf.READING) model else model.withState { copy(session = null) }
-    return next.withNav { standing(next) }
+    val shown = next.withNav { standing(next) }
+    return if (shown.nav.sheet is Sheet.Track || shown.seriesRequest == null && shown.seriesMatches.isEmpty()) shown
+    else shown.copy(seriesRequest = null, seriesMatches = emptyList())
 }
 
 /** The part of a navigation that still leads somewhere. */
@@ -115,6 +117,7 @@ private fun nav(msg: Msg.Nav, model: Model, env: Env): Next {
                 !exists(sheet, model) -> model.only()
                 // Logging a book whose session runs takes the session's time along.
                 sheet is Sheet.Log && sheet.entry == null && session?.bookId == sheet.book -> stopSession(model.copy(now = env.now))
+                sheet is Sheet.Track -> showSeries(model, sheet, env)
                 sheet is Sheet.Cover -> model.withNav { copy(sheet = sheet) }.let { shown ->
                     val work = model.book(sheet.book)?.work
                     if (work == null) shown.withNav { copy(sheet = sheet.copy(choices = emptyList())) }.only() else shown.only(Cmd.FindCovers(work))
@@ -135,6 +138,7 @@ private fun nav(msg: Msg.Nav, model: Model, env: Env): Next {
 }
 
 private fun exists(page: Page, model: Model): Boolean = when (page) {
+    is Page.Series -> model.state.books.any { it.volume?.group == page.group }
     is Page.BookPage -> model.book(page.id) != null
     is Page.Edit -> page.id == null || model.book(page.id) != null
     Page.SessionPage -> model.state.session != null
@@ -148,6 +152,7 @@ private fun exists(sheet: Sheet, model: Model): Boolean = when (sheet) {
     is Sheet.WriteNote -> if (sheet.book == null) model.state.books.isNotEmpty() else model.book(sheet.book)?.let { book -> sheet.note == null || book.notes.any { it.id == sheet.note } } == true
     is Sheet.Collections -> model.book(sheet.book) != null
     is Sheet.Cover -> model.book(sheet.book) != null
+    is Sheet.Track -> sheet.seed.id.isEmpty() || model.book(sheet.seed.id) != null
     is Sheet.Isbn, is Sheet.Preview -> true
 }
 

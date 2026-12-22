@@ -27,7 +27,8 @@ class MangaLookupTest {
             Volume("9783551737151", "Monster Perfect Edition 1", 418),
             Volume("9783551744401", "ONE PIECE 100", 208),
             Volume("9783770428472", "Chainsaw Man, Vol. 1", 192),
-            Volume("9783964332806", "Demon slayer 1: Grausamkeit", 192),
+            // The catalogue says "circa 192 Seiten".
+            Volume("9783964332806", "Demon slayer 1: Grausamkeit", 192, rough = true),
             Volume("9783865806116", "Death note Bd. 1", 191),
             Volume("9783753905617", "Frieren - nach dem Ende der Reise 1", 188),
         )
@@ -37,6 +38,8 @@ class MangaLookupTest {
         checkVolumes(
             "eng",
             Volume("9781685797294", "Homunculus (Omnibus) Vol. 1-2", 672),
+            Volume("9798888433546", "Homunculus (Omnibus) Vol. 7-8", 672),
+            Volume("9798888434727", "Homunculus (Omnibus) Vol. 9-10", 712),
             Volume("9781974732173", "ONE PIECE 100", 216),
             Volume("9781974709939", "Chainsaw Man, Vol. 1", 192),
             Volume("9781612620244", "Attack On Titan 1", 208),

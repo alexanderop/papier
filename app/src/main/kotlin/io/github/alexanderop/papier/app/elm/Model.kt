@@ -1,5 +1,6 @@
 package io.github.alexanderop.papier.app.elm
 
+import io.github.alexanderop.papier.core.Book
 import io.github.alexanderop.papier.core.coverKey
 import io.github.alexanderop.papier.core.dayOf
 import io.github.alexanderop.papier.app.state.AppState
@@ -21,6 +22,7 @@ sealed interface Page {
     @Serializable data class BookPage(val id: String) : Page
     /** Search, scan or type a book. */
     @Serializable data object Add : Page
+    @Serializable data class Series(val group: String) : Page
     @Serializable data object Pile : Page
     /** The form of a book; a null [id] is a new one, with the [isbn] that no catalogue knew. */
     @Serializable data class Edit(val id: String?, val isbn: String = "", val title: String = "") : Page
@@ -44,6 +46,7 @@ sealed interface Sheet {
     /** A quote or a note. Without a [book] the reader picks one of [books]. */
     @Serializable data class WriteNote(val book: String?, val note: String? = null, val kind: NoteKind = NoteKind.QUOTE, val captured: String? = null) : Sheet
     @Serializable data class Isbn(val code: String = "", val status: LookupStatus = LookupStatus.TYPING, val hint: String? = null) : Sheet
+    @Serializable data class Track(val seed: Book) : Sheet
     @Serializable data class Preview(val book: Candidate) : Sheet
     @Serializable data class Collections(val book: String) : Sheet
     /** [choices]: null while the other editions' covers load. */
@@ -78,6 +81,8 @@ data class Model(
     val nav: Nav = Nav(),
     val lenses: Lenses = Lenses(),
     val search: Search = Search(),
+    val seriesRequest: String? = null,
+    val seriesMatches: List<Book> = emptyList(),
     /** The camera scanner is open, or opens again after the book just read. */
     val scan: ScanMode? = null,
     /** File names of the covers on the phone. A cover that is not in it is drawn from its title. */

@@ -48,6 +48,12 @@ facts are derived and never saved, so they cannot disagree with what they come f
 An ended reading keeps the length its edition had, so another edition later does not rewrite the past. A book finished
 without one logged entry counts its pages for the year and for no day.
 
+A series is a group of ordinary books. Each optional `Volume` stores its group ID, name, physical volume number and
+ownership. Progress comes from finished readings, including earlier readings of a book being reread. The initial
+lookup follows a German catalogue parent or searches Open Library for numbered English titles. Discovery is limited
+to 100 results per request. A manual range can extend to 1,000. The five Seven Seas Homunculus pairs have a local
+ISBN list because Open Library only indexes some of them. Unmatched slots never borrow the first book’s ISBN or pages.
+
 ## Finding a book
 
 `feature/find/Search.kt` is a machine of its own: every search has an id, and only the answer with the id that is waited

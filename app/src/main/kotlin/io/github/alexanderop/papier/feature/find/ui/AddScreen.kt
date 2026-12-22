@@ -113,6 +113,7 @@ internal fun PreviewSheet(sheet: Sheet.Preview, dispatch: (Msg) -> Unit) {
             SecondaryButton("Start reading", { dispatch(Msg.Books.Add(book, Shelf.READING)) }, Modifier.weight(1f), Icons.Book)
             SecondaryButton("Already read", { dispatch(Msg.Books.Add(book, Shelf.FINISHED)) }, Modifier.weight(1f), Icons.Check)
         }
+        SecondaryButton("Track entire series", { dispatch(Msg.Nav.Show(Sheet.Track(book.asSeed()))) }, Modifier.fillMaxWidth(), Icons.Layers)
         book.description?.let { Text(it, color = PapierColors.MutedForeground, maxLines = 8, overflow = TextOverflow.Ellipsis) }
     }
 }

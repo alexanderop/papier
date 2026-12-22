@@ -28,6 +28,13 @@ allow the install. A new version installs over the old one and keeps your librar
 - **Read again, stop, correct.** Each reading keeps its own dates, stars and log. Nearly everything can be undone.
 - **Take it with you.** Import from Goodreads. Back up to one file and restore it anywhere.
 
+## Tracking a series
+
+Choose **Track entire series** on a book or a scan preview. Check the edition and volume count, then set the last
+volume you finished. Missing records get numbered entries you can edit. The unfiltered Library groups the books
+together. Open the series to continue reading, track the copies you own or update progress as new volumes arrive.
+Ungrouping keeps every book and its history.
+
 ## Your data
 
 The library is a file on your phone. These requests leave it, and nothing else:
@@ -35,6 +42,7 @@ The library is a file on your phone. These requests leave it, and nothing else:
 | When | What is sent | To |
 | --- | --- | --- |
 | You search | The words you typed | [Open Library](https://openlibrary.org) |
+| You track a series | English series title, or German ISBN and series ID | Open Library for English titles, German National Library for German ISBNs |
 | You scan or type an ISBN | The ISBN | Open Library, then the [German National Library](https://www.dnb.de) if it is unknown there or a German-group ISBN (978-3) lacks an exact print length or edition cover |
 | A cover or description is missing | The number of the book or cover | Open Library, the German National Library for German covers, or Penguin Random House for missing Seven Seas covers |
 

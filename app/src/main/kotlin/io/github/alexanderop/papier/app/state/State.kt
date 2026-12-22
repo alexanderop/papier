@@ -3,6 +3,7 @@ package io.github.alexanderop.papier.app.state
 import io.github.alexanderop.papier.core.Accent
 import io.github.alexanderop.papier.core.Book
 import io.github.alexanderop.papier.core.Collection
+import io.github.alexanderop.papier.core.MAX_VOLUMES
 import io.github.alexanderop.papier.core.MAX_LENGTH
 import io.github.alexanderop.papier.core.MAX_SECONDS
 import io.github.alexanderop.papier.core.Outcome
@@ -28,7 +29,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Raise it with a change an older app cannot read, and add the step from the version before to [MIGRATIONS]. */
-const val STATE_VERSION = 1
+const val STATE_VERSION = 2
 
 @Serializable
 data class Settings(val accent: Accent = Accent.PAPER, val haptics: Boolean = true)
@@ -65,7 +66,10 @@ sealed interface Loaded {
 }
 
 /** From each version to the next, on the JSON: the classes only know the newest form. */
-private val MIGRATIONS: Map<Int, (JsonObject) -> JsonObject> = emptyMap()
+private val MIGRATIONS: Map<Int, (JsonObject) -> JsonObject> = mapOf(
+    // Version 1 books are standalone. The optional volume field defaults to null.
+    1 to { old -> JsonObject(old + ("version" to JsonPrimitive(2))) },
+)
 
 fun loadState(text: String): Loaded {
     var json = runCatching { StateJson.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return Loaded.NotPapier
@@ -84,8 +88,12 @@ fun loadState(text: String): Loaded {
 fun repaired(state: AppState): AppState {
     val collections = state.collections.distinctBy { it.id }
     val known = collections.map { it.id }.toSet()
+    val slots = mutableSetOf<Pair<String, Int>>()
     val books = state.books.distinctBy { it.id }.map { book ->
         book.copy(
+            volume = book.volume?.takeIf {
+                it.group.isNotBlank() && it.name.isNotBlank() && it.number in 1..MAX_VOLUMES && slots.add(it.group to it.number)
+            },
             collections = book.collections.distinct().filter { it in known },
             edition = book.edition.copy(isbn = book.edition.isbn?.let(::isbn13), length = book.edition.length?.takeIf { it in 1..MAX_LENGTH }),
             readings = book.readings.distinctBy { it.id }.let { all -> all.mapIndexed { index, reading -> repaired(reading, last = index == all.lastIndex) } },

@@ -59,6 +59,9 @@ sealed interface Msg {
 
     sealed interface Books : Msg {
         /** [shelf]: WANT, READING, or FINISHED for one read before. */
+        data class Track(val name: String, val number: Int, val total: Int, val through: Int) : Books
+        data class Ownership(val id: String) : Books
+        data class Ungroup(val group: String) : Books
         data class Add(val book: Candidate, val shelf: Shelf) : Books
         data class Save(val id: String?, val draft: BookDraft) : Books
         data class Delete(val id: String) : Books
@@ -106,6 +109,7 @@ sealed interface Msg {
         data class Searched(val request: String, val answer: SearchAnswer) : Find
         data class Choose(val book: Candidate) : Find
         data class Detailed(val source: String?, val work: String?, val details: Details) : Find
+        data class SeriesFound(val request: String, val books: List<Candidate>) : Find
         data class LookUp(val code: String) : Find
         data class Looked(val isbn: String, val answer: LookupAnswer) : Find
         data class Scan(val mode: ScanMode) : Find

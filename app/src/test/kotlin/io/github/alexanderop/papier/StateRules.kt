@@ -11,6 +11,9 @@ fun assertRules(state: AppState) {
     fun rule(name: String, holds: Boolean) = assertTrue("broken rule: $name", holds)
     fun <T> unique(all: List<T>) = all.toSet().size == all.size
     val collections = state.collections.map { it.id }.toSet()
+    val volumes = state.books.mapNotNull { it.volume }
+    rule("volume numbers identify one book per series", unique(volumes.map { it.group to it.number }))
+    rule("volumes have a series and number", volumes.all { it.group.isNotBlank() && it.name.isNotBlank() && it.number in 1..MAX_VOLUMES })
     rule("book ids are unique", unique(state.books.map { it.id }))
     rule("collection ids and names are unique", unique(state.collections.map { it.id }) && unique(state.collections.map { it.name.lowercase() }))
     rule("a session belongs to a book that is being read", state.session == null || state.books.any { it.id == state.session?.bookId && it.shelf == Shelf.READING })

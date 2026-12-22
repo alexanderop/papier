@@ -78,7 +78,16 @@ internal fun LibraryScreen(model: Model, dispatch: (Msg) -> Unit) {
                 if (view.query.isNotBlank()) SecondaryButton("Search online", { dispatch(Msg.Find.Type(view.query)); dispatch(Msg.Nav.Open(Page.Add)); dispatch(Msg.Find.Submit) }, icon = Icons.Search)
             }
         }
-        items(books, key = { it.id }) { book -> CoverTile(book) { dispatch(Msg.Nav.Open(Page.BookPage(book.id))) } }
+        val grouped = view.shelf == null && view.collection == null && view.query.isBlank()
+        val groups = if (grouped) books.filter { it.volume != null }.groupBy { it.volume?.group } else emptyMap()
+        val tiles = if (grouped)
+            books.distinctBy { it.volume?.group?.let { group -> "series:$group" } ?: "book:${it.id}" } else books
+        items(tiles, key = { it.id }) { book ->
+            val group = book.volume?.group
+            if (group != null && grouped) {
+                SeriesTile(groups[group].orEmpty().sortedBy { it.volume?.number }) { dispatch(Msg.Nav.Open(Page.Series(group))) }
+            } else CoverTile(book) { dispatch(Msg.Nav.Open(Page.BookPage(book.id))) }
+        }
     }
 }
 
