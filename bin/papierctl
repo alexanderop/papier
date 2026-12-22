@@ -90,6 +90,17 @@ def hide_keyboard():
         back()
 
 
+def type_text(text):
+    """Types into the focused field. A key pressed before the keyboard is up is lost, so wait for it and look afterwards."""
+    end = time.time() + 20
+    while not keyboard() and time.time() < end:
+        time.sleep(0.5)
+    time.sleep(1)
+    adb("shell", "input", "text", text.replace(" ", "%s"))
+    wait(re.escape(text), 20)
+    hide_keyboard()
+
+
 def back():
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     time.sleep(0.8)
@@ -120,12 +131,12 @@ def phone_scan():
 def phone_lookup():
     tap("Type the ISBN")
     tap("ISBN, 10 or 13 digits")
-    adb("shell", "input", "text", "9783446276239")
-    hide_keyboard()
+    type_text("9783446276239")
     tap("Look up")
     # A catalogue that is down is not a broken release. An app that is not there any more is.
     answer = None
-    for _ in range(90):
+    end = time.time() + 120
+    while time.time() < end:
         answer = next((name for name in ("Maman", "Try again", "Add by hand") if find(name)), None)
         if answer:
             break
@@ -133,6 +144,8 @@ def phone_lookup():
     alive()
     print(f"lookup answered: {answer}", flush=True)
     shot("lookup")
+    if not answer:
+        raise AssertionError("the lookup neither found the book nor said why not")
     tap("Close")
 
 
@@ -162,8 +175,7 @@ def step(line):
         for arg in args:
             wait(arg, 5)
     elif verb == "type":
-        adb("shell", "input", "text", args[0].replace(" ", "%s"))
-        hide_keyboard()
+        type_text(args[0])
     elif verb == "phone":
         globals()[f"phone_{args[0]}"]()
     elif verb in ("tap", "wait", "reach", "back", "shot"):
