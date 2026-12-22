@@ -35,8 +35,8 @@ The library is a file on your phone. These requests leave it, and nothing else:
 | When | What is sent | To |
 | --- | --- | --- |
 | You search | The words you typed | [Open Library](https://openlibrary.org) |
-| You scan or type an ISBN | The ISBN | Open Library, then the [German National Library](https://www.dnb.de) if it is unknown there |
-| A cover or description is missing | The number of the book or cover | Open Library |
+| You scan or type an ISBN | The ISBN | Open Library, then the [German National Library](https://www.dnb.de) if it is unknown there or a German-group ISBN (978-3) lacks an exact print length or edition cover |
+| A cover or description is missing | The number of the book or cover | Open Library, the German National Library for German covers, or Penguin Random House for missing Seven Seas covers |
 
 Text on photos is read on the phone. The barcode and document cameras belong to Google Play services, which hand Papier
 only the result, so the app has no camera permission.

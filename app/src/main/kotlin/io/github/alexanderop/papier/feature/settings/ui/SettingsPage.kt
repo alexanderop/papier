@@ -55,7 +55,7 @@ internal fun SettingsPage(model: Model, version: String, dispatch: (Msg) -> Unit
             ActionRow(Icons.Home, "Today's cards", { dispatch(Msg.Nav.Open(Page.Cards)) }, "Choose, resize and reorder")
 
             SectionTitle("Your data")
-            Text("Your library lives on this phone. There is no account. Only a search, an ISBN or the request for a cover goes to Open Library or the German National Library.", color = PapierColors.MutedForeground, style = MaterialTheme.typography.bodyMedium)
+            Text("Your library lives on this phone. There is no account. Searches go to Open Library. ISBNs and cover requests can also go to the German National Library. For missing Seven Seas covers, Papier sends the ISBN to Penguin Random House.", color = PapierColors.MutedForeground, style = MaterialTheme.typography.bodyMedium)
             ActionRow(Icons.Share, "Save a backup", { runCatching { export.launch("papier-${model.today}.zip") } }, "Books, readings, notes and your own cover photos")
             ActionRow(Icons.Resume, "Restore a backup", { runCatching { import.launch(arrayOf("application/zip", "application/json", "application/octet-stream")) } }, "Replaces the library on this phone")
             ActionRow(Icons.Layers, "Import from Goodreads", { runCatching { goodreads.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) } }, "The CSV file of My Books, Import and export")

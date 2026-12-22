@@ -4,15 +4,24 @@ import io.github.alexanderop.papier.core.Edition
 import io.github.alexanderop.papier.core.MAX_TITLE
 import io.github.alexanderop.papier.core.clean
 
-/*
- * The German National Library's catalogue, asked when Open Library does not know an ISBN: every book published in
- * Germany has to be there. It needs no key and its data is free (CC0). The answer is Dublin Core in XML, flat enough
- * for a few patterns.
- */
+// DNB's Dublin Core record for a series volume can contain only "1" as its title.
+// MARC 21 keeps the series title, part number and part name together in field 245.
+private val FIELD = Regex("""<datafield tag="(\d+)"([^>]*)>(.*?)</datafield>""", RegexOption.DOT_MATCHES_ALL)
+private val SUBFIELD = Regex("""<subfield code="(.)">([^<]*)</subfield>""")
+private val PAGES = Regex("""\[?(\d+)]?\s*(?:ungez(?:ä|a\u0308)hlte\s+)?(?:S\.|Seiten)""")
 
-private val TAG = Regex("<dc:(\\w+)[^>]*>([^<]*)</dc:\\1>")
-private val ROLE = Regex("\\s*\\[([^\\]]*)]")
-private val PAGES = Regex("(\\d+)\\s*(S\\.|Seiten)")
+private data class Field(val tag: String, val attributes: String, val parts: List<Pair<String, String>>) {
+    fun first(code: String) = parts.firstOrNull { it.first == code }?.second
+}
+
+private fun pages(extent: String?): Int? {
+    var total = 0
+    for (match in PAGES.findAll(extent.orEmpty())) {
+        val count = sensibleLength(match.groupValues[1].toIntOrNull()) ?: return null
+        total = sensibleLength(total + count) ?: return null
+    }
+    return sensibleLength(total)
+}
 
 private fun unescaped(text: String): String =
     text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
@@ -24,33 +33,57 @@ fun dnbAnswer(status: Int, body: String?, isbn: String): LookupAnswer {
     if (status != 200 || body == null || "searchRetrieveResponse" !in body) return LookupAnswer.Failed
     val record = body.substringAfter("<recordData>", "").substringBefore("</recordData>")
     if (record.isEmpty()) return LookupAnswer.Unknown
-    val fields = TAG.findAll(record).groupBy({ it.groupValues[1] }, { unescaped(it.groupValues[2]).trim() })
-    val title = title(fields["title"]?.firstOrNull().orEmpty()).ifEmpty { return LookupAnswer.Unknown }
-    val creators = fields["creator"].orEmpty()
-    // Translators and illustrators are creators too. A record that names no author keeps the first name it has.
-    val authors = creators.filter { "Verfasser" in it }.ifEmpty { creators.take(1) }.map(::name).filter { it.isNotEmpty() }
+    val fields = FIELD.findAll(record).map { field ->
+        val parts = SUBFIELD.findAll(field.groupValues[3]).map { part ->
+            part.groupValues[1] to unescaped(part.groupValues[2]).trim()
+        }.filter { it.second.isNotEmpty() }.toList()
+        Field(field.groupValues[1], field.groupValues[2], parts)
+    }.toList()
+    val heading = fields.firstOrNull { it.tag == "245" } ?: return LookupAnswer.Unknown
+    val bookTitle = clean(volumeTitle(heading, fields), MAX_TITLE).ifEmpty { return LookupAnswer.Unknown }
+    val publication = fields.firstOrNull { it.tag == "264" && "ind2=\"1\"" in it.attributes }
+        ?: fields.firstOrNull { it.tag == "260" }
+    // Keep the main creator (often an artist for manga) and additional authors, excluding translators.
+    val authors = fields.filter { it.tag == "100" || it.tag == "700" && ("4" to "aut") in it.parts }
+        .mapNotNull { it.first("a") }.map(::name).distinct()
+        .ifEmpty { mangaCredits(heading.first("c")) }
     return LookupAnswer.Found(
         Candidate(
-            title = title,
-            authors = authors.distinct(),
+            title = bookTitle,
+            authors = authors,
             edition = Edition(
                 isbn = isbn,
-                length = fields["format"]?.firstNotNullOfOrNull { PAGES.find(it) }?.groupValues?.get(1)?.toIntOrNull().let(::sensibleLength),
-                publisher = fields["publisher"]?.firstOrNull()?.substringAfter(" : ")?.ifEmpty { null },
-                published = fields["date"]?.firstOrNull()?.ifEmpty { null },
-                language = fields["language"]?.firstOrNull()?.ifEmpty { null },
-                cover = coverByIsbn(isbn),
+                length = pages(fields.firstOrNull { it.tag == "300" }?.first("a")),
+                publisher = publication?.first("b"),
+                published = publication?.first("c"),
+                language = fields.firstOrNull { it.tag == "041" }?.first("a"),
+                cover = if (isbn.startsWith("9783")) "https://portal.dnb.de/opac/mvb/cover?isbn=$isbn" else coverByIsbn(isbn),
             ),
         ),
     )
 }
 
-/** "[Herbert] ; Der Wüstenplanet : Roman / Frank Herbert ; aus dem …" is "Der Wüstenplanet". */
-private fun title(raw: String): String =
-    clean(raw.replace(Regex("^\\[[^\\]]*]\\s*;\\s*"), "").substringBefore(" / ").substringBefore(" : "), MAX_TITLE)
+private fun name(plain: String): String =
+    if (", " in plain) "${plain.substringAfter(", ")} ${plain.substringBefore(", ")}" else plain
 
-/** "Herbert, Frank [Verfasser]" is "Frank Herbert". */
-private fun name(raw: String): String {
-    val plain = raw.replace(ROLE, "").trim()
-    return if (", " in plain) "${plain.substringAfter(", ")} ${plain.substringBefore(", ")}" else plain
+private fun volumeTitle(heading: Field, fields: List<Field>): String {
+    val title = heading.parts.mapNotNull { (code, text) ->
+        when (code) {
+            "a", "p" -> text
+            "n" -> text.substringBefore(" / ").removeSuffix(".")
+            else -> null
+        }
+    }.joinToString(" ")
+    // Some comics file the individual story under 245 and the numbered series under 490.
+    if (title.isEmpty() || heading.first("n") != null || fields.none { it.tag == "082" && it.first("a") == "741.5" }) return title
+    val series = fields.firstOrNull { it.tag == "490" && it.first("v") != null } ?: return title
+    val name = series.first("a") ?: return title
+    if (title.startsWith(name, ignoreCase = true)) return title
+    return "$name ${series.first("v")}: $title"
 }
+
+// Older records sometimes credit both creators only in the responsibility statement.
+private val CREDITS = Regex("""Text ([^.]+)\. Zeichn\. ([^.]+)\.?""")
+
+private fun mangaCredits(text: String?): List<String> =
+    CREDITS.matchEntire(text.orEmpty())?.groupValues?.drop(1).orEmpty()

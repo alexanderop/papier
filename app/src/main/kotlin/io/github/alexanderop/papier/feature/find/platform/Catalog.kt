@@ -14,6 +14,7 @@ import io.github.alexanderop.papier.feature.find.editionCovers
 import io.github.alexanderop.papier.feature.find.editionDetails
 import io.github.alexanderop.papier.feature.find.isRecord
 import io.github.alexanderop.papier.feature.find.searchAnswer
+import io.github.alexanderop.papier.feature.find.supplementedBy
 import io.github.alexanderop.papier.feature.find.with
 import io.github.alexanderop.papier.feature.find.workRecord
 import kotlinx.coroutines.CoroutineScope
@@ -82,7 +83,7 @@ class Catalog(context: Context) {
     /** Open Library first, its exact edition with it; the German National Library for what it does not know. */
     fun lookUp(isbn: String, done: (LookupAnswer) -> Unit) {
         scope.launch {
-            val found = get("isbn", isbn, "$BASE/search.json?q=${encode("isbn:$isbn")}&limit=5&fields=${encode(SEARCH_FIELDS)}").let { searchAnswer(it.status, it.text) }
+            val found = get("isbn", isbn, "$BASE/search.json?q=${encode("isbn:$isbn")}&limit=5&fields=${encode(SEARCH_FIELDS)}").let { searchAnswer(it.status, it.text, isbn) }
             done(
                 when (found) {
                     SearchAnswer.Offline -> LookupAnswer.Offline
@@ -91,7 +92,12 @@ class Catalog(context: Context) {
                         val book = found.books.sortedByDescending { it.authors.isNotEmpty() }.firstOrNull()
                         if (book == null) german(isbn)
                         else {
-                            val exact = book.copy(edition = book.edition.copy(isbn = isbn)).with(editionDetails(get("edition", isbn, "$BASE/isbn/$isbn.json").text))
+                            val details = editionDetails(get("edition", isbn, "$BASE/isbn/$isbn.json").text)
+                            val matched = book.copy(edition = book.edition.copy(isbn = isbn)).with(details)
+                            val exact = if (isbn.startsWith("9783") && !details.audio && (details.length == null || matched.edition.cover == null)) {
+                                val local = (german(isbn) as? LookupAnswer.Found)?.book
+                                local?.let { matched.supplementedBy(it) } ?: matched
+                            } else matched
                             LookupAnswer.Found(if (exact.description == null) exact.with(work(exact.work)) else exact)
                         }
                     }
@@ -102,7 +108,7 @@ class Catalog(context: Context) {
     }
 
     private suspend fun german(isbn: String): LookupAnswer =
-        get("dnb", isbn, "$DNB?version=1.1&operation=searchRetrieve&query=${encode("num=$isbn")}&recordSchema=oai_dc&maximumRecords=1").let { dnbAnswer(it.status, it.text, isbn) }
+        get("dnb", isbn, "$DNB?version=1.1&operation=searchRetrieve&query=${encode("num=$isbn")}&recordSchema=MARC21-xml&maximumRecords=1").let { dnbAnswer(it.status, it.text, isbn) }
 
     fun details(source: String?, work: String?, done: (Details) -> Unit) {
         scope.launch {

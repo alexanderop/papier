@@ -76,13 +76,32 @@ class FindTest {
         assertEquals(covers.distinct(), covers)
     }
 
+    @Test fun `a German manga scan keeps the series title and the volume's own details`() {
+        val isbn = "9783755501763"
+        val book = (dnbAnswer(200, answer("dnb/$isbn"), isbn) as LookupAnswer.Found).book
+        assertEquals("Homunculus 1", book.title)
+        assertEquals(listOf("Hideo Yamamoto"), book.authors)
+        assertEquals("Egmont Manga", book.edition.publisher)
+        assertEquals(322, book.edition.length)
+        assertEquals("2023", book.edition.published)
+        assertEquals("ger", book.edition.language)
+        assertEquals(isbn, book.edition.isbn)
+    }
+
+    @Test fun `another volume counts both numbered and unnumbered pages`() {
+        val isbn = "9783755501770"
+        val book = (dnbAnswer(200, answer("dnb/$isbn"), isbn) as LookupAnswer.Found).book
+        assertEquals("Homunculus 2", book.title)
+        assertEquals(344, book.edition.length)
+    }
+
     @Test fun `the German National Library knows what Open Library does not`() {
         val maman = (dnbAnswer(200, answer("dnb/9783446276239"), "9783446276239") as LookupAnswer.Found).book
         assertEquals("Maman" to listOf("Sylvie Schenk"), maman.title to maman.authors)
         assertEquals(172, maman.edition.length)
         assertEquals("Hanser", maman.edition.publisher)
         assertEquals("9783446276239", maman.edition.isbn)
-        // The translator is a creator there too, and the original title stands in brackets first.
+        // The translator is also in the record.
         val ravera = (dnbAnswer(200, answer("dnb/9783498002947"), "9783498002947") as LookupAnswer.Found).book
         assertEquals("Sprich mit mir" to listOf("Lidia Ravera"), ravera.title to ravera.authors)
         assertEquals(LookupAnswer.Unknown, dnbAnswer(200, "<searchRetrieveResponse><numberOfRecords>0</numberOfRecords></searchRetrieveResponse>", "x"))

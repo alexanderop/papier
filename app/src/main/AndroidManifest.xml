@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- A search, an ISBN or the request for a cover goes to Open Library or the German National Library. Nothing else leaves the phone. -->
+    <!-- Catalogue requests go to Open Library or the German National Library. Penguin Random House supplies missing Seven Seas covers by ISBN. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- The clock of a running reading session on the lock screen. Asked for with the first session. -->

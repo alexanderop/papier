@@ -40,28 +40,40 @@ private fun JsonObject.list(key: String): List<JsonElement> = (this[key] as? Jso
 private fun JsonObject.texts(key: String): List<String> = list(key).mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.let { text -> clean(text, MAX_TITLE) }?.ifEmpty { null } }
 
 /** A search's status and body. Status 0 is no connection. */
-fun searchAnswer(status: Int, body: String?): SearchAnswer {
+fun searchAnswer(status: Int, body: String?, scannedIsbn: String? = null): SearchAnswer {
     if (status == 0) return SearchAnswer.Offline
     val docs = parse(body)?.takeIf { status == 200 && it["docs"] is JsonArray } ?: return SearchAnswer.Failed
-    return SearchAnswer.Found(docs.list("docs").mapNotNull { (it as? JsonObject)?.let(::candidate) })
+    return SearchAnswer.Found(docs.list("docs").mapNotNull { (it as? JsonObject)?.let { doc -> candidate(doc, scannedIsbn) } })
 }
 
 /** The work of one search result in the edition that matched best: the language asked for, or the ISBN scanned. */
-private fun candidate(doc: JsonObject): Candidate? {
+private fun candidate(doc: JsonObject, scannedIsbn: String?): Candidate? {
     val edition = (doc["editions"] as? JsonObject)?.list("docs")?.firstOrNull() as? JsonObject
     val title = edition?.text("title") ?: doc.text("title") ?: return null
+    val subtitle = edition?.text("subtitle")
     val length = sensibleLength(doc.number("number_of_pages_median"))
+    val publisher = edition?.texts("publisher")?.firstOrNull()
+    val editionCover = edition?.number("cover_i")?.takeIf { it > 0 }?.let(::coverById)
+    val workCover = doc.number("cover_i")?.takeIf { it > 0 }?.let(::coverById)
     return Candidate(
-        title = title,
+        title = if (subtitle != null && VOLUME.containsMatchIn(subtitle) && !VOLUME.containsMatchIn(title)) {
+            clean("$title: $subtitle", MAX_TITLE)
+        } else title,
         authors = doc.texts("author_name").distinct().take(MAX_AUTHORS),
         edition = Edition(
             isbn = edition?.texts("isbn")?.firstNotNullOfOrNull(::isbn13),
             length = length,
             rough = length != null,
-            publisher = edition?.texts("publisher")?.firstOrNull(),
+            publisher = publisher,
             published = edition?.texts("publish_date")?.firstOrNull(),
             language = edition?.texts("language")?.firstOrNull(),
-            cover = (edition?.number("cover_i") ?: doc.number("cover_i"))?.takeIf { it > 0 }?.let(::coverById),
+            cover = editionCover ?: when {
+                scannedIsbn == null -> workCover
+                scannedIsbn.startsWith("9783") -> null // Prefer the German edition over another language's cover.
+                publisher?.startsWith("Seven Seas Entertainment") == true && workCover == null ->
+                    "https://images.penguinrandomhouse.com/cover/700jpg/$scannedIsbn"
+                else -> workCover
+            },
         ),
         subjects = cleanSubjects(doc.texts("subject")),
         work = doc.text("key"),
@@ -69,6 +81,8 @@ private fun candidate(doc: JsonObject): Candidate? {
         source = edition?.text("key"),
     )
 }
+
+private val VOLUME = Regex("""\b(?:vol\.?|volume|band|bd\.)\s*\d+""", RegexOption.IGNORE_CASE)
 
 private const val MAX_AUTHORS = 5
 private const val MAX_SUBJECTS = 6
@@ -94,11 +108,19 @@ fun editionDetails(body: String?): Details {
     val audio = record.text("physical_format")?.let { AUDIO.containsMatchIn(it) } == true
     return Details(
         // The pages of an audiobook record are those of some print edition, not its minutes.
-        length = if (audio) null else sensibleLength(record.number("number_of_pages")),
+        length = if (audio) null else printPages(record),
         description = description(record),
         audio = audio,
         cover = record.list("covers").firstNotNullOfOrNull { (it as? JsonPrimitive)?.intOrNull?.takeIf { id -> id > 0 } }?.let(::coverById),
     )
+}
+
+private fun printPages(record: JsonObject): Int? {
+    val pagination = record.text("pagination")
+    val count = sensibleLength(record.number("number_of_pages")) ?: return sensibleLength(pagination?.toIntOrNull())
+    // "152, [39] p." counts only the first section in number_of_pages. Keep the work estimate.
+    if (pagination?.startsWith("$count, [") == true) return null
+    return count
 }
 
 private val AUDIO = Regex("audio|\\bcd\\b|mp3", RegexOption.IGNORE_CASE)

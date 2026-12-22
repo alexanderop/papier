@@ -52,7 +52,8 @@ without one logged entry counts its pages for the year and for no day.
 
 `feature/find/Search.kt` is a machine of its own: every search has an id, and only the answer with the id that is waited
 for counts. A lookup asks Open Library for the ISBN, then its edition record for the exact length; an ISBN it does not
-know goes to the German National Library. Google Books is not used: without a key its shared quota is used up.
+know goes to the German National Library. For 978-3 books without an exact print length or edition cover, the same library fills gaps
+in the Open Library edition. Google Books is not used: without a key its shared quota is used up.
 
 What an answer means is decided in pure code, tested with recorded real answers (`app/src/test/resources/catalog`). A
 field that is missing or nonsense is left out, never the whole book. Until the exact length is known the usual one of the

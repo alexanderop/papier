@@ -26,6 +26,17 @@ fun Candidate.with(details: Details): Candidate = copy(
     description = description ?: details.description,
 )
 
+/** Fill gaps from the same ISBN without losing the edition title, cover or work links. */
+fun Candidate.supplementedBy(local: Candidate): Candidate = copy(
+    authors = authors.ifEmpty { local.authors },
+    edition = edition.copy(
+        cover = edition.cover ?: local.edition.cover,
+        language = edition.language ?: local.edition.language,
+        publisher = edition.publisher ?: local.edition.publisher,
+        published = edition.published ?: local.edition.published,
+    ),
+).with(Details(length = local.edition.length.takeIf { edition.rough || edition.length == null }))
+
 sealed interface SearchAnswer {
     data class Found(val books: List<Candidate>) : SearchAnswer
     data object Offline : SearchAnswer
