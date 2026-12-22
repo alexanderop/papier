@@ -1,0 +1,84 @@
+# The release journey. `bin/papierctl smoke` takes these steps on the signed APK in CI, and ReleaseJourneyScreenTest the
+# same steps on the JVM in bin/check, so a renamed button fails before the push and not in the release.
+#
+# One step a line. Texts in double quotes match a whole text or description, as regular expressions:
+#   tap "<text>"   wait "<text>" [seconds]   has "<text>"...   reach "<text>" (scrolled down to)   type "<text>"   back
+#   shot <name>    a screenshot; nothing on the JVM
+#   phone <block>  what only a phone can do (papierctl's phone_<block>); the step after it holds with it and without it
+
+wait "What are you reading\?" 60
+has "Scan a book" "Scan a whole shelf"
+shot 01-first
+tap "Search by title"
+wait "Scan a barcode"
+
+# The scanner of Google Play services: whatever it does on this phone, the app is there afterwards.
+phone scan
+wait "Add a book"
+# A real lookup and cover, through R8: Open Library, then the German National Library.
+phone lookup
+wait "Add a book"
+
+tap "Write it down yourself"
+wait "Title"
+tap "Title"
+type "Smoke Test"
+tap "Pages"
+type "120"
+reach "Add to library"
+tap "Add to library"
+wait "Start reading"
+shot 02-book
+tap "Start reading"
+wait "Log progress"
+
+# A session, stopped and logged.
+tap "Start session"
+phone allow
+wait "Done reading"
+shot 03-session
+tap "Done reading"
+wait "Save progress"
+tap "Increase page reached"
+wait "page reached 1"
+shot 04-log
+reach "Save progress"
+tap "Save progress"
+wait "Page 1 of 120 · 0%.*"
+
+# Finished, with stars.
+tap "Finish"
+wait "Finish book"
+tap "Rate 4 of 5"
+wait "4 of 5 stars"
+tap "Finish book"
+wait "Read it again"
+shot 05-finished
+back
+wait "Add a book"
+back
+wait "Edit cards|Reading now"
+shot 06-today
+
+tap "Library"
+wait "All · .*"
+shot 07-library
+tap "Journal"
+wait "Lines worth keeping"
+tap "Reading log"
+wait "Finished"
+tap "Stats"
+wait "1 book finished"
+shot 08-stats
+tap "Today"
+tap "Settings"
+wait "Daily goal"
+tap "Minutes"
+wait "Minutes a day"
+shot 09-settings
+back
+wait "Today"
+# Everything is still there in a new process.
+phone restart
+tap "Library"
+wait "Smoke Test"

@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Walks the release journey (bin/release-journey) with an APK on the emulator ANDROID_SERIAL names.
+
+  bin/papierctl smoke <papier.apk>    install fresh, take every step, leave screenshots and the log in verify/
+
+It never touches another device: without ANDROID_SERIAL it does nothing. bin/smoke-apk boots a clean emulator for it.
+"""
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = "io.github.alexanderop.papier"
+ADB = Path(os.environ.get("ANDROID_HOME", "/opt/homebrew/share/android-commandlinetools")) / "platform-tools/adb"
+OUT = ROOT / "verify"
+
+
+def adb(*args, check=True, binary=False):
+    done = subprocess.run([str(ADB), *args], capture_output=True, timeout=120)
+    if check and done.returncode:
+        raise SystemExit(f"adb {' '.join(args)}: {done.stderr.decode(errors='replace')}")
+    return done.stdout if binary else done.stdout.decode(errors="replace")
+
+
+def nodes():
+    """What is on screen: (text or description, bounds)."""
+    for _ in range(5):
+        dump = adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
+        start, end = dump.find("<?xml"), dump.rfind("</hierarchy>")
+        if start >= 0 and end > start:
+            found = []
+            for node in ET.fromstring(dump[start:end + 12]).iter("node"):
+                box = [int(n) for n in re.findall(r"-?\d+", node.get("bounds", ""))]
+                if len(box) == 4 and box[2] > box[0] and box[3] > box[1]:
+                    found += [(name, box) for name in {node.get("text"), node.get("content-desc")} if name]
+            return found
+        time.sleep(1)
+    return []
+
+
+def find(pattern):
+    return next((box for name, box in nodes() if re.fullmatch(pattern, name, re.S)), None)
+
+
+def alive():
+    if not adb("shell", "pidof", PACKAGE, check=False).strip():
+        raise AssertionError("the app is not running any more")
+
+
+def wait(pattern, seconds=30):
+    end = time.time() + float(seconds)
+    while True:
+        box = find(pattern)
+        if box:
+            return box
+        if time.time() > end:
+            alive()
+            raise AssertionError(f"'{pattern}' did not show. On screen: {' / '.join(name for name, _ in nodes())}")
+        time.sleep(0.5)
+
+
+def tap(pattern):
+    x1, y1, x2, y2 = wait(pattern)
+    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(0.7)
+
+
+def reach(pattern):
+    hide_keyboard()
+    width, height = (int(n) for n in re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size")).groups())
+    for _ in range(12):
+        if find(pattern):
+            return
+        adb("shell", "input", "swipe", str(width // 2), str(height * 7 // 10), str(width // 2), str(height * 4 // 10), "400")
+        time.sleep(0.6)
+    wait(pattern, 1)
+
+
+def keyboard():
+    return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
+def hide_keyboard():
+    if keyboard():
+        back()
+
+
+def back():
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(0.8)
+
+
+def shot(name):
+    (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def front():
+    return PACKAGE + "/" in "".join(line for line in adb("shell", "dumpsys", "activity", "activities").splitlines() if "topResumedActivity" in line)
+
+
+def phone_scan():
+    tap("Scan a barcode")
+    time.sleep(6)
+    shot("scan")
+    for _ in range(4):
+        if front():
+            break
+        back()
+    # Play services may still install the scanner: then the app offers to type the ISBN.
+    if find("Find by ISBN"):
+        tap("Close")
+    alive()
+
+
+def phone_lookup():
+    tap("Type the ISBN")
+    tap("ISBN, 10 or 13 digits")
+    adb("shell", "input", "text", "9783446276239")
+    hide_keyboard()
+    tap("Look up")
+    # A catalogue that is down is not a broken release. An app that is not there any more is.
+    answer = None
+    for _ in range(90):
+        answer = next((name for name in ("Maman", "Try again", "Add by hand") if find(name)), None)
+        if answer:
+            break
+        time.sleep(1)
+    alive()
+    print(f"lookup answered: {answer}", flush=True)
+    shot("lookup")
+    tap("Close")
+
+
+def phone_allow():
+    for _ in range(4):
+        if find("Allow"):
+            return tap("Allow")
+        time.sleep(1)
+
+
+def phone_restart():
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    adb("shell", "am", "force-stop", PACKAGE)
+    launch()
+    wait("Today")
+
+
+def launch():
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+
+
+def step(line):
+    verb, *args = shlex.split(line, comments=True)
+    print(line, flush=True)
+    if verb == "has":
+        for arg in args:
+            wait(arg, 5)
+    elif verb == "type":
+        adb("shell", "input", "text", args[0].replace(" ", "%s"))
+        hide_keyboard()
+    elif verb == "phone":
+        globals()[f"phone_{args[0]}"]()
+    elif verb in ("tap", "wait", "reach", "back", "shot"):
+        globals()[verb](*args)
+    else:
+        raise SystemExit(f"unknown step: {line}")
+
+
+def smoke(apk):
+    OUT.mkdir(exist_ok=True)
+    for setting in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        adb("shell", "settings", "put", "global", setting, "0")
+    adb("uninstall", PACKAGE, check=False)
+    adb("install", str(apk))
+    adb("logcat", "-c")
+    launch()
+    try:
+        for line in (ROOT / "bin/release-journey").read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                step(line)
+        crashes = [line for line in adb("logcat", "-d", "-b", "crash").splitlines() if PACKAGE in line]
+        if crashes:
+            raise AssertionError("\n".join(crashes[:20]))
+    except AssertionError as error:
+        shot("failed")
+        sys.exit(f"journey failed: {error}")
+    finally:
+        (OUT / "logcat.txt").write_text(adb("logcat", "-d", check=False))
+    print("journey passed")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "smoke":
+        sys.exit(__doc__)
+    if not os.environ.get("ANDROID_SERIAL", "").startswith("emulator-"):
+        sys.exit("papierctl: set ANDROID_SERIAL to the emulator to use, or run bin/smoke-apk")
+    smoke(Path(sys.argv[2]))

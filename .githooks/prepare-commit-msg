@@ -1,0 +1,11 @@
+#!/bin/bash
+# Stamps every commit that changes the Android app with how the sources it commits were verified.
+#   Verified: emulator, tests | tests | emulator | none
+# It reads the evidence of the staged sources, not of the working copy: a commit of part of the changes has only what
+# that part passed. Find the unverified ones with: git log --grep='^Verified: none'. What a commit has passed since
+# (after a rebase, or checked later), without rewriting it: bin/task verified <commit>.
+set -u
+case "${2:-}" in merge|squash) exit 0;; esac
+. "$(git rev-parse --show-toplevel)/.githooks/lib.sh"
+git diff --cached --quiet -- "${PAPIER_APP[@]}" && exit 0
+git interpret-trailers --in-place --if-exists replace --trailer "Verified: $(papier_verified --staged)" "$1"

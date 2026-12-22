@@ -1,0 +1,1201 @@
+{
+ "app": "papier",
+ "version": 1,
+ "books": [
+  {
+   "id": "hail",
+   "title": "Project Hail Mary",
+   "authors": [
+    "Andy Weir"
+   ],
+   "work": "/works/OL21745884W",
+   "firstPublished": 2021,
+   "subjects": [
+    "Science fiction",
+    "Space"
+   ],
+   "added": 1758488400000,
+   "edition": {
+    "length": 496,
+    "cover": "https://covers.openlibrary.org/b/id/15208263-L.jpg",
+    "isbn": "9780593395561"
+   },
+   "readings": [
+    {
+     "id": "r-hail",
+     "started": "2026-11-13",
+     "entries": [
+      {
+       "id": "hail-0",
+       "day": "2026-11-13",
+       "at": 1794603600000,
+       "position": 25
+      },
+      {
+       "id": "hail-1",
+       "day": "2026-11-14",
+       "at": 1794690000000,
+       "position": 51,
+       "seconds": 1907
+      },
+      {
+       "id": "hail-2",
+       "day": "2026-11-15",
+       "at": 1794776400000,
+       "position": 76,
+       "seconds": 1870
+      },
+      {
+       "id": "hail-3",
+       "day": "2026-11-16",
+       "at": 1794862800000,
+       "position": 102
+      },
+      {
+       "id": "hail-4",
+       "day": "2026-11-17",
+       "at": 1794949200000,
+       "position": 127,
+       "seconds": 1796
+      },
+      {
+       "id": "hail-5",
+       "day": "2026-11-18",
+       "at": 1795035600000,
+       "position": 153,
+       "seconds": 1759
+      },
+      {
+       "id": "hail-6",
+       "day": "2026-11-19",
+       "at": 1795122000000,
+       "position": 178
+      },
+      {
+       "id": "hail-7",
+       "day": "2026-11-20",
+       "at": 1795208400000,
+       "position": 204,
+       "seconds": 1685
+      },
+      {
+       "id": "hail-8",
+       "day": "2026-11-21",
+       "at": 1795294800000,
+       "position": 229,
+       "seconds": 1648
+      },
+      {
+       "id": "hail-9",
+       "day": "2026-11-22",
+       "at": 1795381200000,
+       "position": 255
+      },
+      {
+       "id": "hail-10",
+       "day": "2026-11-23",
+       "at": 1795467600000,
+       "position": 280,
+       "seconds": 1574
+      },
+      {
+       "id": "hail-11",
+       "day": "2026-11-24",
+       "at": 1795554000000,
+       "position": 306,
+       "seconds": 1537
+      },
+      {
+       "id": "hail-today",
+       "day": "2026-11-25",
+       "at": 1795590000000,
+       "position": 318,
+       "seconds": 1320
+      }
+     ]
+    }
+   ],
+   "notes": [],
+   "collections": [
+    "c-space"
+   ]
+  },
+  {
+   "id": "darkness",
+   "title": "The Left Hand of Darkness",
+   "authors": [
+    "Ursula K. Le Guin"
+   ],
+   "work": "/works/OL59800W",
+   "firstPublished": 1969,
+   "subjects": [
+    "Science fiction",
+    "Classics"
+   ],
+   "added": 1760216400000,
+   "edition": {
+    "length": 304,
+    "cover": "https://covers.openlibrary.org/b/id/14920821-L.jpg"
+   },
+   "readings": [],
+   "notes": [
+    {
+     "id": "n-darkness-0",
+     "kind": "quote",
+     "text": "It is good to have an end to journey toward; but it is the journey that matters, in the end.",
+     "position": 220,
+     "at": 1794344400000
+    }
+   ],
+   "collections": []
+  },
+  {
+   "id": "piranesi",
+   "title": "Piranesi",
+   "authors": [
+    "Susanna Clarke"
+   ],
+   "work": "/works/OL20893680W",
+   "firstPublished": 2020,
+   "subjects": [
+    "Fantasy"
+   ],
+   "added": 1761944400000,
+   "edition": {
+    "length": 272,
+    "cover": "https://covers.openlibrary.org/b/id/15155469-L.jpg",
+    "isbn": "9781526622419"
+   },
+   "readings": [
+    {
+     "id": "r-piranesi",
+     "started": "2026-10-25",
+     "entries": [
+      {
+       "id": "piranesi-0",
+       "day": "2026-10-25",
+       "at": 1792962000000,
+       "position": 45,
+       "seconds": 2647
+      },
+      {
+       "id": "piranesi-1",
+       "day": "2026-10-27",
+       "at": 1793134800000,
+       "position": 90,
+       "seconds": 2573
+      },
+      {
+       "id": "piranesi-2",
+       "day": "2026-10-29",
+       "at": 1793307600000,
+       "position": 136
+      },
+      {
+       "id": "piranesi-3",
+       "day": "2026-10-31",
+       "at": 1793480400000,
+       "position": 181,
+       "seconds": 2425
+      },
+      {
+       "id": "piranesi-4",
+       "day": "2026-11-02",
+       "at": 1793653200000,
+       "position": 226,
+       "seconds": 2351
+      },
+      {
+       "id": "piranesi-5",
+       "day": "2026-11-03",
+       "at": 1793739600000,
+       "position": 272,
+       "seconds": 2314
+      }
+     ],
+     "ended": "2026-11-03",
+     "outcome": "finished",
+     "length": 272,
+     "rating": 10,
+     "review": "The House is the kindest place I have been this year."
+    }
+   ],
+   "notes": [
+    {
+     "id": "n-piranesi-0",
+     "kind": "quote",
+     "text": "The Beauty of the House is immeasurable; its Kindness infinite.",
+     "position": 5,
+     "at": 1793048400000
+    },
+    {
+     "id": "n-piranesi-1",
+     "kind": "note",
+     "text": "Read it again in winter. The tides need a cold evening.",
+     "position": 180,
+     "at": 1793566800000
+    }
+   ],
+   "collections": []
+  },
+  {
+   "id": "tomorrow",
+   "title": "Tomorrow, and Tomorrow, and Tomorrow",
+   "authors": [
+    "Gabrielle Zevin"
+   ],
+   "work": "/works/OL26004554W",
+   "firstPublished": 2022,
+   "subjects": [
+    "Fiction",
+    "Friendship"
+   ],
+   "added": 1763672400000,
+   "edition": {
+    "length": 418,
+    "cover": "https://covers.openlibrary.org/b/id/15154388-L.jpg"
+   },
+   "readings": [
+    {
+     "id": "r-tomorrow",
+     "started": "2026-09-26",
+     "entries": [
+      {
+       "id": "tomorrow-0",
+       "day": "2026-09-26",
+       "at": 1790456400000,
+       "position": 38
+      },
+      {
+       "id": "tomorrow-1",
+       "day": "2026-09-28",
+       "at": 1790629200000,
+       "position": 76,
+       "seconds": 2146
+      },
+      {
+       "id": "tomorrow-2",
+       "day": "2026-09-30",
+       "at": 1790802000000,
+       "position": 114,
+       "seconds": 2072
+      },
+      {
+       "id": "tomorrow-3",
+       "day": "2026-10-02",
+       "at": 1790974800000,
+       "position": 152
+      },
+      {
+       "id": "tomorrow-4",
+       "day": "2026-10-04",
+       "at": 1791147600000,
+       "position": 190,
+       "seconds": 1924
+      },
+      {
+       "id": "tomorrow-5",
+       "day": "2026-10-06",
+       "at": 1791320400000,
+       "position": 228,
+       "seconds": 1850
+      },
+      {
+       "id": "tomorrow-6",
+       "day": "2026-10-08",
+       "at": 1791493200000,
+       "position": 266
+      },
+      {
+       "id": "tomorrow-7",
+       "day": "2026-10-10",
+       "at": 1791666000000,
+       "position": 304,
+       "seconds": 1702
+      },
+      {
+       "id": "tomorrow-8",
+       "day": "2026-10-12",
+       "at": 1791838800000,
+       "position": 342,
+       "seconds": 1628
+      },
+      {
+       "id": "tomorrow-9",
+       "day": "2026-10-14",
+       "at": 1792011600000,
+       "position": 380
+      },
+      {
+       "id": "tomorrow-10",
+       "day": "2026-10-16",
+       "at": 1792184400000,
+       "position": 418,
+       "seconds": 2980
+      }
+     ],
+     "ended": "2026-10-16",
+     "outcome": "finished",
+     "length": 418,
+     "rating": 8
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "pragmatic",
+   "title": "The Pragmatic Programmer",
+   "authors": [
+    "Andrew Hunt"
+   ],
+   "work": "/works/OL5748544W",
+   "firstPublished": 1999,
+   "subjects": [
+    "Computer programming"
+   ],
+   "added": 1765400400000,
+   "edition": {
+    "length": 352,
+    "cover": "https://covers.openlibrary.org/b/id/15277449-L.jpg",
+    "isbn": "9780201616224"
+   },
+   "readings": [
+    {
+     "id": "r-pragmatic",
+     "started": "2026-11-05",
+     "entries": [
+      {
+       "id": "pragmatic-0",
+       "day": "2026-11-05",
+       "at": 1793912400000,
+       "position": 32,
+       "seconds": 2240
+      },
+      {
+       "id": "pragmatic-1",
+       "day": "2026-11-12",
+       "at": 1794517200000,
+       "position": 64,
+       "seconds": 1981
+      },
+      {
+       "id": "pragmatic-2",
+       "day": "2026-11-19",
+       "at": 1795122000000,
+       "position": 96
+      }
+     ]
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "klara",
+   "title": "Klara and the Sun",
+   "authors": [
+    "Kazuo Ishiguro"
+   ],
+   "work": "/works/OL20883297W",
+   "firstPublished": 2019,
+   "subjects": [
+    "Science fiction",
+    "Friendship"
+   ],
+   "added": 1767128400000,
+   "edition": {
+    "length": 330,
+    "cover": "https://covers.openlibrary.org/b/id/14689820-L.jpg",
+    "isbn": "9780735281264"
+   },
+   "readings": [
+    {
+     "id": "r-klara",
+     "started": "2026-08-22",
+     "entries": [
+      {
+       "id": "klara-0",
+       "day": "2026-08-22",
+       "at": 1787432400000,
+       "position": 33,
+       "seconds": 2015
+      },
+      {
+       "id": "klara-1",
+       "day": "2026-08-24",
+       "at": 1787605200000,
+       "position": 66
+      },
+      {
+       "id": "klara-2",
+       "day": "2026-08-26",
+       "at": 1787778000000,
+       "position": 99,
+       "seconds": 1867
+      },
+      {
+       "id": "klara-3",
+       "day": "2026-08-28",
+       "at": 1787950800000,
+       "position": 132,
+       "seconds": 1793
+      },
+      {
+       "id": "klara-4",
+       "day": "2026-08-30",
+       "at": 1788123600000,
+       "position": 165
+      },
+      {
+       "id": "klara-5",
+       "day": "2026-09-01",
+       "at": 1788296400000,
+       "position": 198,
+       "seconds": 1645
+      },
+      {
+       "id": "klara-6",
+       "day": "2026-09-03",
+       "at": 1788469200000,
+       "position": 231,
+       "seconds": 1571
+      },
+      {
+       "id": "klara-7",
+       "day": "2026-09-05",
+       "at": 1788642000000,
+       "position": 264
+      },
+      {
+       "id": "klara-8",
+       "day": "2026-09-07",
+       "at": 1788814800000,
+       "position": 297,
+       "seconds": 2923
+      },
+      {
+       "id": "klara-9",
+       "day": "2026-09-08",
+       "at": 1788901200000,
+       "position": 330
+      }
+     ],
+     "ended": "2026-09-08",
+     "outcome": "finished",
+     "length": 330,
+     "rating": 9
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "stoner",
+   "title": "Stoner",
+   "authors": [
+    "John Williams"
+   ],
+   "work": "/works/OL3511459W",
+   "firstPublished": 1965,
+   "subjects": [
+    "Fiction",
+    "Classics"
+   ],
+   "added": 1768856400000,
+   "edition": {
+    "length": 293,
+    "cover": "https://covers.openlibrary.org/b/id/11335249-L.jpg",
+    "isbn": "9788379990719"
+   },
+   "readings": [
+    {
+     "id": "r-stoner",
+     "started": "2025-10-01",
+     "entries": [
+      {
+       "id": "stoner-0",
+       "day": "2025-10-01",
+       "at": 1759352400000,
+       "position": 29
+      },
+      {
+       "id": "stoner-1",
+       "day": "2025-10-03",
+       "at": 1759525200000,
+       "position": 58,
+       "seconds": 1966
+      },
+      {
+       "id": "stoner-2",
+       "day": "2025-10-05",
+       "at": 1759698000000,
+       "position": 87,
+       "seconds": 1892
+      },
+      {
+       "id": "stoner-3",
+       "day": "2025-10-07",
+       "at": 1759870800000,
+       "position": 117
+      },
+      {
+       "id": "stoner-4",
+       "day": "2025-10-09",
+       "at": 1760043600000,
+       "position": 146,
+       "seconds": 1744
+      },
+      {
+       "id": "stoner-5",
+       "day": "2025-10-11",
+       "at": 1760216400000,
+       "position": 175,
+       "seconds": 1670
+      },
+      {
+       "id": "stoner-6",
+       "day": "2025-10-13",
+       "at": 1760389200000,
+       "position": 205
+      },
+      {
+       "id": "stoner-7",
+       "day": "2025-10-15",
+       "at": 1760562000000,
+       "position": 234,
+       "seconds": 1522
+      },
+      {
+       "id": "stoner-8",
+       "day": "2025-10-17",
+       "at": 1760734800000,
+       "position": 263,
+       "seconds": 2948
+      },
+      {
+       "id": "stoner-9",
+       "day": "2025-10-19",
+       "at": 1760907600000,
+       "position": 293
+      }
+     ],
+     "ended": "2025-10-19",
+     "outcome": "finished",
+     "length": 293,
+     "rating": 10
+    },
+    {
+     "id": "r-stoner-2",
+     "started": "2026-01-29",
+     "entries": [
+      {
+       "id": "stoner-2-0",
+       "day": "2026-01-29",
+       "at": 1769720400000,
+       "position": 48
+      },
+      {
+       "id": "stoner-2-1",
+       "day": "2026-01-31",
+       "at": 1769893200000,
+       "position": 97,
+       "seconds": 2026
+      },
+      {
+       "id": "stoner-2-2",
+       "day": "2026-02-02",
+       "at": 1770066000000,
+       "position": 146,
+       "seconds": 1952
+      },
+      {
+       "id": "stoner-2-3",
+       "day": "2026-02-04",
+       "at": 1770238800000,
+       "position": 195
+      },
+      {
+       "id": "stoner-2-4",
+       "day": "2026-02-06",
+       "at": 1770411600000,
+       "position": 244,
+       "seconds": 1804
+      },
+      {
+       "id": "stoner-2-5",
+       "day": "2026-02-08",
+       "at": 1770584400000,
+       "position": 293,
+       "seconds": 1730
+      }
+     ],
+     "ended": "2026-02-08",
+     "outcome": "finished",
+     "length": 293,
+     "rating": 9
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "empire",
+   "title": "A Memory Called Empire",
+   "authors": [
+    "Arkady Martine"
+   ],
+   "work": "/works/OL20157046W",
+   "firstPublished": 2019,
+   "subjects": [
+    "Science fiction",
+    "Space"
+   ],
+   "added": 1770584400000,
+   "edition": {
+    "length": 464,
+    "cover": "https://covers.openlibrary.org/b/id/11210607-L.jpg",
+    "isbn": "9781529019704"
+   },
+   "readings": [
+    {
+     "id": "r-empire",
+     "started": "2026-08-27",
+     "entries": [
+      {
+       "id": "empire-0",
+       "day": "2026-08-27",
+       "at": 1787864400000,
+       "position": 28
+      },
+      {
+       "id": "empire-1",
+       "day": "2026-09-06",
+       "at": 1788728400000,
+       "position": 56,
+       "seconds": 2960
+      },
+      {
+       "id": "empire-2",
+       "day": "2026-09-16",
+       "at": 1789592400000,
+       "position": 84,
+       "seconds": 2590
+      },
+      {
+       "id": "empire-3",
+       "day": "2026-09-26",
+       "at": 1790456400000,
+       "position": 112
+      },
+      {
+       "id": "empire-4",
+       "day": "2026-10-06",
+       "at": 1791320400000,
+       "position": 140,
+       "seconds": 1850
+      }
+     ],
+     "paused": true
+    }
+   ],
+   "notes": [],
+   "collections": [
+    "c-space"
+   ]
+  },
+  {
+   "id": "verwandlung",
+   "title": "Die Verwandlung",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "work": "/works/OL498556W",
+   "firstPublished": 1915,
+   "subjects": [
+    "Classics"
+   ],
+   "added": 1772312400000,
+   "edition": {
+    "length": 91,
+    "cover": "https://covers.openlibrary.org/b/id/15113292-L.jpg"
+   },
+   "readings": [
+    {
+     "id": "r-verwandlung",
+     "outcome": "finished",
+     "length": 91,
+     "rating": 7
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "never",
+   "title": "Never Let Me Go",
+   "authors": [
+    "Kazuo Ishiguro"
+   ],
+   "work": "/works/OL59038W",
+   "firstPublished": 2005,
+   "subjects": [
+    "Science fiction",
+    "Friendship"
+   ],
+   "added": 1774040400000,
+   "edition": {
+    "length": 319,
+    "cover": "https://covers.openlibrary.org/b/id/13160732-L.jpg",
+    "isbn": "9781400078776"
+   },
+   "readings": [
+    {
+     "id": "r-never",
+     "started": "2026-06-28",
+     "entries": [
+      {
+       "id": "never-0",
+       "day": "2026-06-28",
+       "at": 1782680400000,
+       "position": 29
+      },
+      {
+       "id": "never-1",
+       "day": "2026-06-30",
+       "at": 1782853200000,
+       "position": 58,
+       "seconds": 2476
+      },
+      {
+       "id": "never-2",
+       "day": "2026-07-02",
+       "at": 1783026000000,
+       "position": 87,
+       "seconds": 2402
+      },
+      {
+       "id": "never-3",
+       "day": "2026-07-04",
+       "at": 1783198800000,
+       "position": 116
+      },
+      {
+       "id": "never-4",
+       "day": "2026-07-06",
+       "at": 1783371600000,
+       "position": 145,
+       "seconds": 2254
+      },
+      {
+       "id": "never-5",
+       "day": "2026-07-08",
+       "at": 1783544400000,
+       "position": 174,
+       "seconds": 2180
+      },
+      {
+       "id": "never-6",
+       "day": "2026-07-10",
+       "at": 1783717200000,
+       "position": 203
+      },
+      {
+       "id": "never-7",
+       "day": "2026-07-12",
+       "at": 1783890000000,
+       "position": 232,
+       "seconds": 2032
+      },
+      {
+       "id": "never-8",
+       "day": "2026-07-14",
+       "at": 1784062800000,
+       "position": 261,
+       "seconds": 1958
+      },
+      {
+       "id": "never-9",
+       "day": "2026-07-16",
+       "at": 1784235600000,
+       "position": 290
+      },
+      {
+       "id": "never-10",
+       "day": "2026-07-17",
+       "at": 1784322000000,
+       "position": 319,
+       "seconds": 1847
+      }
+     ],
+     "ended": "2026-07-17",
+     "outcome": "finished",
+     "length": 319,
+     "rating": 9
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "dispossessed",
+   "title": "The Dispossessed",
+   "authors": [
+    "Ursula K. Le Guin"
+   ],
+   "work": "/works/OL59863W",
+   "firstPublished": 1974,
+   "subjects": [
+    "Science fiction",
+    "Classics"
+   ],
+   "added": 1775768400000,
+   "edition": {
+    "length": 358,
+    "cover": "https://covers.openlibrary.org/b/id/15360828-L.jpg"
+   },
+   "readings": [],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "exhalation",
+   "title": "Exhalation",
+   "authors": [
+    "Ted Chiang"
+   ],
+   "work": "/works/OL20149336W",
+   "firstPublished": 2014,
+   "subjects": [
+    "Science fiction",
+    "Short stories"
+   ],
+   "added": 1777496400000,
+   "edition": {
+    "length": 338,
+    "cover": "https://covers.openlibrary.org/b/id/8793546-L.jpg",
+    "isbn": "9781101947883"
+   },
+   "readings": [
+    {
+     "id": "r-exhalation",
+     "started": "2026-03-10",
+     "entries": [
+      {
+       "id": "exhalation-0",
+       "day": "2026-03-10",
+       "at": 1773176400000,
+       "position": 21,
+       "seconds": 2120
+      },
+      {
+       "id": "exhalation-1",
+       "day": "2026-03-12",
+       "at": 1773349200000,
+       "position": 42
+      },
+      {
+       "id": "exhalation-2",
+       "day": "2026-03-14",
+       "at": 1773522000000,
+       "position": 63,
+       "seconds": 1972
+      },
+      {
+       "id": "exhalation-3",
+       "day": "2026-03-16",
+       "at": 1773694800000,
+       "position": 84,
+       "seconds": 1898
+      },
+      {
+       "id": "exhalation-4",
+       "day": "2026-03-18",
+       "at": 1773867600000,
+       "position": 105
+      },
+      {
+       "id": "exhalation-5",
+       "day": "2026-03-20",
+       "at": 1774040400000,
+       "position": 126,
+       "seconds": 1750
+      },
+      {
+       "id": "exhalation-6",
+       "day": "2026-03-22",
+       "at": 1774213200000,
+       "position": 147,
+       "seconds": 1676
+      },
+      {
+       "id": "exhalation-7",
+       "day": "2026-03-24",
+       "at": 1774386000000,
+       "position": 169
+      },
+      {
+       "id": "exhalation-8",
+       "day": "2026-03-26",
+       "at": 1774558800000,
+       "position": 190,
+       "seconds": 1528
+      },
+      {
+       "id": "exhalation-9",
+       "day": "2026-03-28",
+       "at": 1774731600000,
+       "position": 211,
+       "seconds": 2954
+      },
+      {
+       "id": "exhalation-10",
+       "day": "2026-03-30",
+       "at": 1774904400000,
+       "position": 232
+      },
+      {
+       "id": "exhalation-11",
+       "day": "2026-04-01",
+       "at": 1775077200000,
+       "position": 253,
+       "seconds": 2806
+      },
+      {
+       "id": "exhalation-12",
+       "day": "2026-04-03",
+       "at": 1775250000000,
+       "position": 274,
+       "seconds": 2732
+      },
+      {
+       "id": "exhalation-13",
+       "day": "2026-04-05",
+       "at": 1775422800000,
+       "position": 295
+      },
+      {
+       "id": "exhalation-14",
+       "day": "2026-04-07",
+       "at": 1775595600000,
+       "position": 316,
+       "seconds": 2584
+      },
+      {
+       "id": "exhalation-15",
+       "day": "2026-04-09",
+       "at": 1775768400000,
+       "position": 338,
+       "seconds": 2510
+      }
+     ],
+     "ended": "2026-04-09",
+     "outcome": "finished",
+     "length": 338,
+     "rating": 8
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "circe",
+   "title": "Circe",
+   "authors": [
+    "Madeline Miller"
+   ],
+   "work": "/works/OL18012166W",
+   "firstPublished": 2018,
+   "subjects": [
+    "Fantasy",
+    "Mythology"
+   ],
+   "added": 1779224400000,
+   "edition": {
+    "length": 404,
+    "cover": "https://covers.openlibrary.org/b/id/15176841-L.jpg",
+    "isbn": "9781526612519"
+   },
+   "readings": [
+    {
+     "id": "r-circe",
+     "started": "2026-04-29",
+     "entries": [
+      {
+       "id": "circe-0",
+       "day": "2026-04-29",
+       "at": 1777496400000,
+       "position": 20
+      },
+      {
+       "id": "circe-1",
+       "day": "2026-05-01",
+       "at": 1777669200000,
+       "position": 40,
+       "seconds": 1696
+      },
+      {
+       "id": "circe-2",
+       "day": "2026-05-03",
+       "at": 1777842000000,
+       "position": 60,
+       "seconds": 1622
+      },
+      {
+       "id": "circe-3",
+       "day": "2026-05-05",
+       "at": 1778014800000,
+       "position": 80
+      },
+      {
+       "id": "circe-4",
+       "day": "2026-05-07",
+       "at": 1778187600000,
+       "position": 100,
+       "seconds": 2974
+      },
+      {
+       "id": "circe-5",
+       "day": "2026-05-09",
+       "at": 1778360400000,
+       "position": 120,
+       "seconds": 2900
+      }
+     ],
+     "ended": "2026-05-09",
+     "outcome": "abandoned",
+     "length": 404
+    }
+   ],
+   "notes": [],
+   "collections": []
+  },
+  {
+   "id": "remains",
+   "title": "The Remains of the Day",
+   "authors": [
+    "Kazuo Ishiguro"
+   ],
+   "work": "/works/OL59048W",
+   "firstPublished": 1989,
+   "subjects": [
+    "Fiction"
+   ],
+   "added": 1780952400000,
+   "edition": {
+    "length": 253,
+    "cover": "https://covers.openlibrary.org/b/id/95742-L.jpg",
+    "isbn": "9780571154913"
+   },
+   "readings": [
+    {
+     "id": "r-remains",
+     "started": "2026-05-19",
+     "entries": [
+      {
+       "id": "remains-0",
+       "day": "2026-05-19",
+       "at": 1779224400000,
+       "position": 31,
+       "seconds": 2530
+      },
+      {
+       "id": "remains-1",
+       "day": "2026-05-21",
+       "at": 1779397200000,
+       "position": 63,
+       "seconds": 2456
+      },
+      {
+       "id": "remains-2",
+       "day": "2026-05-23",
+       "at": 1779570000000,
+       "position": 94
+      },
+      {
+       "id": "remains-3",
+       "day": "2026-05-25",
+       "at": 1779742800000,
+       "position": 126,
+       "seconds": 2308
+      },
+      {
+       "id": "remains-4",
+       "day": "2026-05-27",
+       "at": 1779915600000,
+       "position": 158,
+       "seconds": 2234
+      },
+      {
+       "id": "remains-5",
+       "day": "2026-05-29",
+       "at": 1780088400000,
+       "position": 189
+      },
+      {
+       "id": "remains-6",
+       "day": "2026-05-31",
+       "at": 1780261200000,
+       "position": 221,
+       "seconds": 2086
+      },
+      {
+       "id": "remains-7",
+       "day": "2026-06-02",
+       "at": 1780434000000,
+       "position": 253,
+       "seconds": 2012
+      }
+     ],
+     "ended": "2026-06-02",
+     "outcome": "finished",
+     "length": 253,
+     "rating": 10,
+     "review": "Everything important is what he does not say."
+    }
+   ],
+   "notes": [
+    {
+     "id": "n-remains-0",
+     "kind": "note",
+     "text": "Stevens says the word dignity whenever he is about to lose something.",
+     "position": 115,
+     "at": 1780088400000
+    }
+   ],
+   "collections": []
+  },
+  {
+   "id": "systems",
+   "title": "Thinking in Systems",
+   "authors": [
+    "Donella H. Meadows"
+   ],
+   "work": "/works/OL3737036W",
+   "firstPublished": 2008,
+   "subjects": [
+    "System theory"
+   ],
+   "added": 1782680400000,
+   "edition": {
+    "length": 240,
+    "cover": "https://covers.openlibrary.org/b/id/15208489-L.jpg",
+    "isbn": "9781603580557"
+   },
+   "readings": [],
+   "notes": [],
+   "collections": []
+  }
+ ],
+ "collections": [
+  {
+   "id": "c-space",
+   "name": "Far from Earth"
+  }
+ ],
+ "goals": {
+  "unit": "pages",
+  "daily": 25,
+  "yearly": 12
+ }
+}

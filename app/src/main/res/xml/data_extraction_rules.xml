@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The library is one file. It goes into the phone's Google backup. The covers do not: Android gives an app 25 MB there and
+  skips the whole backup when it is more. Catalogue covers are fetched again; a new phone copied from the old one gets all.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="papier.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="papier.json" />
+        <include domain="file" path="covers/" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Verify the signed release candidate against this checkout and print its SHA-256."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+TOOLS = Path(os.environ.get("ANDROID_HOME", "/opt/homebrew/share/android-commandlinetools")) / "build-tools/37.0.0"
+# Public signing certificate of every release. Never infer it from the candidate.
+CERTIFICATE = "c5267eb3650b3ccb174b0852eb45099507450cd215741d9873a8f8d3d84c1b1a"
+PACKAGE = "io.github.alexanderop.papier"
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit(f"verify-apk: {message}")
+
+
+def inspect(tool, *args):
+    return subprocess.check_output([TOOLS / tool, *args], text=True)
+
+
+def verify(apk, version):
+    signatures = inspect("apksigner", "verify", "--print-certs", apk)
+    digests = re.findall(r"certificate SHA-256 digest: (\S+)", signatures)
+    require(set(digests) == {CERTIFICATE}, f"unexpected signing certificate(s): {digests}")
+
+    badging = inspect("aapt2", "dump", "badging", apk).splitlines()
+    require(badging[0].startswith(f"package: name='{PACKAGE}' versionCode='{version}' "),
+            f"expected {PACKAGE} build {version}, got {badging[0]}")
+    require("application-debuggable" not in badging, "APK is debuggable")
+    require("minSdkVersion:'36'" in badging, "expected minimum SDK 36")
+    require("native-code: 'arm64-v8a'" in badging, "expected ARM64 libraries only")
+
+    print(f"Verified {PACKAGE} build {version}, signer and ABI", file=sys.stderr)
+    return hashlib.sha256(apk.read_bytes()).hexdigest()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("apk", type=Path)
+    parser.add_argument("version_code", type=int)
+    args = parser.parse_args()
+    try:
+        print(verify(args.apk, args.version_code))
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f"verify-apk: {error}")

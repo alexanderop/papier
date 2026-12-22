@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Papier</string>
+    <string name="widget_name">Reading now</string>
+    <string name="widget_about">The book you are reading and how far you are</string>
+</resources>

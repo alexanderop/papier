@@ -1,0 +1,26 @@
+#!/bin/bash
+# The cheap checks: unit tests (with the architecture and purity rules) Android lint and the debug build.
+# On success it records the sources it tested (their key, see .githooks/lib.sh), which the commit hook writes into a
+# commit of exactly those sources.
+set -u
+exec < /dev/null
+cd "$(dirname "$0")/.." || exit 1
+. .githooks/lib.sh
+export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}"
+export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
+# Gradle writes one binary test report per checkout. A simultaneous Stop hook used to
+# truncate that report while the first build was reading it. Separate worktrees run freely.
+exec 9>"$(papier_dir)/check.lock" || exit 1
+python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' || exit 1
+before="$(papier_source_hash)" || exit 1
+if ! ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain -q; then
+  # Gradle only says that tests failed. Which ones, and with what, is in its result files.
+  grep -h -A1 '<testcase' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null \
+    | grep -B1 '<failure' | grep -oE 'testcase name="[^"]+" classname="[^"]+"|<failure message="[^"]{0,200}' \
+    | sed -E 's/^testcase name="([^"]+)" classname="([^"]+)"/FAILED \2: \1/; s/^<failure message="/       /' | head -30
+  exit 1
+fi
+# A stamp is only worth something for the sources that were tested.
+[ "$before" = "$(papier_source_hash)" ] || { echo "check: the sources changed while the checks ran, run it again" >&2; exit 1; }
+papier_stamp tests "$before" || exit 1
+echo "check: ok (${before:0:12})"

@@ -1,0 +1,119 @@
+#!/bin/bash
+# Isolated tasks, and what their sources passed. A task in its own worktree and branch is checked on its own changes
+# only: not on another task's half-done edits, and not on an uncommitted helper in the shared checkout.
+#
+#   bin/task start <name> [--base <commit>]   a new worktree on a new branch task/<name>-<time>-<id>, in <clone>-tasks/
+#                                              beside the clone. Base: origin/main as just fetched, or <commit>.
+#   bin/task verified [<commit>|--staged]...   what the sources of each passed (default: HEAD and the working copy), by
+#                                              their files, whatever a commit message says. Rewrites nothing.
+#   bin/task check [<commit>|--staged]        bin/check on exactly those sources (default HEAD) in a throwaway worktree.
+#                                              Check a commit after a rebase, or part of the changes before committing.
+#
+# Nothing here moves or resets a branch, or touches the checkout it runs in. Its one update is the fetch of origin/main.
+set -u
+exec < /dev/null
+cd "$(dirname "$0")/.." || exit 1
+. .githooks/lib.sh
+
+die() { echo "task: $*" >&2; exit 1; }
+usage() { sed -n '5,10p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+# Task worktrees live beside the main checkout, whichever worktree this runs in.
+tasks_dir() { echo "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")-tasks"; }
+short() { git rev-parse --short "$1"; }
+
+start() {
+  local name="" base="" slug sha dir path branch
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --base) [ $# -ge 2 ] || die "--base needs a commit"; base="$2"; shift 2 ;;
+      --base=*) base="${1#--base=}"; shift ;;
+      -*) usage ;;
+      *) [ -z "$name" ] || usage; name="$1"; shift ;;
+    esac
+  done
+  slug="$(printf '%s' "$name" | tr -cs 'A-Za-z0-9_-' '-' | sed -E 's/^-+//; s/-+$//')"
+  [ -n "$slug" ] || usage
+  if [ -z "$base" ]; then
+    git fetch -q origin main || echo "task: could not fetch origin main, starting from the origin/main this clone has" >&2
+    base=origin/main
+  fi
+  sha="$(git rev-parse -q --verify "$base^{commit}")" || die "no commit $base"
+  dir="$(tasks_dir)"; mkdir -p "$dir" || die "cannot make $dir"
+  # mktemp makes the folder, so two tasks started in the same second still get their own.
+  path="$(mktemp -d "$dir/$slug-$(date +%Y%m%d-%H%M%S)-XXXX")" || die "cannot make a folder in $dir"
+  branch="task/$(basename "$path")"
+  if ! git worktree add -q --no-track -b "$branch" "$path" "$sha"; then
+    rmdir "$path" 2>/dev/null; die "could not start $branch"
+  fi
+  echo "task: started $path"
+  echo "  branch $branch from $(git log -1 --format='%h %s' "$sha") ($base)"
+  echo "  rebase: git fetch origin && git rebase origin/main, then bin/check in the task before pushing"
+  echo "  done:   git worktree remove $path"
+}
+
+# The evidence of one set of sources: "emulator, tests, journeys" or less, or "none".
+passed() {
+  local key how
+  key="$(papier_key "$@")" || return 1
+  how="$(papier_verified "$@")"
+  papier_has journeys "$key" && how="$([ "$how" = none ] || echo "$how, ")journeys"
+  echo "$how"
+}
+
+verified() {
+  local target sha claim how head_key
+  if [ $# -eq 0 ]; then
+    set -- HEAD
+    head_key="$(papier_key HEAD 2>/dev/null)"
+    [ "$(papier_key)" = "$head_key" ] || set -- HEAD --worktree
+  fi
+  for target in "$@"; do
+    case "$target" in
+      --worktree) echo "working copy: $(passed)" ;;
+      --staged) echo "staged: $(passed --staged)" ;;
+      *)
+        sha="$(git rev-parse -q --verify "$target^{commit}")" || die "no commit $target"
+        how="$(passed "$sha")"
+        # The trailer says what the sources had passed when the commit was made, or before a rebase that kept it.
+        claim="$(git log -1 --format='%(trailers:key=Verified,valueonly,separator=%x2C )' "$sha")"
+        if [ -n "$claim" ] && [ "$claim" != "${how%, journeys}" ]; then how="$how (its message says: $claim)"; fi
+        echo "$(short "$sha") $(git log -1 --format=%s "$sha" | cut -c1-60): $how"
+        ;;
+    esac
+  done
+}
+
+check() {
+  local target="${1:-HEAD}" sha tree index key dir status head parent
+  case "$target" in
+    --staged)
+      # A commit object of the index, on no branch: the worktree below then holds exactly what is staged.
+      index="$(mktemp)"; cp -p "$(git rev-parse --path-format=absolute --git-path index)" "$index"
+      tree="$(GIT_INDEX_FILE="$index" git write-tree)"; /bin/rm -f "$index"
+      [ -n "$tree" ] || die "the index has conflicts"
+      parent=(); head="$(git rev-parse -q --verify HEAD)" && parent=(-p "$head")
+      sha="$(git commit-tree --no-gpg-sign ${parent[@]+"${parent[@]}"} -m "bin/task check --staged" "$tree")" \
+        || die "could not hold the index in a commit"
+      ;;
+    *) sha="$(git rev-parse -q --verify "$target^{commit}")" || die "no commit $target" ;;
+  esac
+  key="$(papier_key "$sha")" || exit 1
+  dir="$(tasks_dir)"; mkdir -p "$dir" || die "cannot make $dir"
+  # Global, for the trap: it runs after this function has returned.
+  check_path="$(mktemp -d "$dir/check-$(short "$sha")-XXXX")" || die "cannot make a folder in $dir"
+  trap 'git worktree remove --force "$check_path" 2>/dev/null || /bin/rm -rf "$check_path"' EXIT
+  git worktree add -q --detach "$check_path" "$sha" || die "could not check out $(short "$sha")"
+  echo "task: checking $target ($(short "$sha")) in $check_path"
+  (cd "$check_path" && bin/check); status=$?
+  [ "$status" = 0 ] || die "bin/check failed on $target ($(short "$sha"))"
+  # Evidence is kept by the files, so what passed there counts here and for every commit of the same sources.
+  papier_has tests "$key" || die "bin/check passed, but that revision's bin/check keeps no evidence bin/task can read"
+  echo "task: $target passed bin/check: $(passed "$sha")"
+}
+
+case "${1:-}" in
+  start) shift; start "$@" ;;
+  verified) shift; verified "$@" ;;
+  check) shift; [ $# -le 1 ] || usage; check "$@" ;;
+  *) usage ;;
+esac

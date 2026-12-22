@@ -1,0 +1,54 @@
+# Papier
+
+Your reading life on your phone: what you are reading, what you read, and the lines worth keeping. No account, no
+server, no ads.
+
+<p>
+  <img src="docs/today.png" width="24%" alt="Today: the open book, goals and the week">
+  <img src="docs/library.png" width="24%" alt="Library: every book as a cover">
+  <img src="docs/book.png" width="24%" alt="A book with its reading log">
+  <img src="docs/stats.png" width="24%" alt="Stats: a year in books">
+</p>
+
+Papier is an Android app (Android 16 or newer) and the sibling of [Eisen](https://github.com/alexanderop/eisen), a
+workout tracker: iron and paper, the same architecture and the same look.
+
+**[Download papier.apk](https://github.com/alexanderop/papier/releases/tag/android-latest)**, open it on your phone and
+allow the install. A new version installs over the old one and keeps your library.
+
+## What it does
+
+- **Add books fast.** Scan the barcode, or a whole shelf book after book. Search by title, photograph the front, type the
+  ISBN, or write a book down yourself. Covers come along.
+- **Log in two seconds.** Page, percent or minutes. A timer for a reading session keeps counting while the phone is
+  locked. Print, e-books and audiobooks.
+- **Keep lines.** Photograph a passage and Papier types it out, on the phone.
+- **See your year.** Books, pages, hours, streaks, ratings, a calendar, and a picture to share.
+- **Make Today yours.** Eight cards in three sizes, in your order. A home-screen widget for the open book.
+- **Read again, stop, correct.** Each reading keeps its own dates, stars and log. Nearly everything can be undone.
+- **Take it with you.** Import from Goodreads. Back up to one file and restore it anywhere.
+
+## Your data
+
+The library is a file on your phone. These requests leave it, and nothing else:
+
+| When | What is sent | To |
+| --- | --- | --- |
+| You search | The words you typed | [Open Library](https://openlibrary.org) |
+| You scan or type an ISBN | The ISBN | Open Library, then the [German National Library](https://www.dnb.de) if it is unknown there |
+| A cover or description is missing | The number of the book or cover | Open Library |
+
+Text on photos is read on the phone. The barcode and document cameras belong to Google Play services, which hand Papier
+only the result, so the app has no camera permission.
+
+## Build it
+
+You need JDK 21 and the Android SDK.
+
+```sh
+./gradlew :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+bin/check                        # every test, lint and the debug build
+```
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how it is put together, [DESIGN.md](DESIGN.md) how it looks and behaves.
+Book data and covers belong to their publishers and to the catalogues they come from.

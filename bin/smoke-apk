@@ -1,0 +1,63 @@
+#!/bin/bash
+# Boot a clean, muted Pixel 8. Never reuse a developer's emulator or its data.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+apk=${1:?usage: bin/smoke-apk path/to/papier.apk}
+test -f "$apk" || { echo "No APK at $apk" >&2; exit 1; }
+export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
+export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}"
+export PAPIER_AVD=papier-smoke ANDROID_SERIAL=emulator-5558
+adb="$ANDROID_HOME/platform-tools/adb"
+case "$(uname -m)" in
+  arm64|aarch64) abi=arm64-v8a ;;
+  x86_64) abi=x86_64 ;;
+  *) echo "Unsupported emulator host" >&2; exit 1 ;;
+esac
+image="system-images;android-${PAPIER_IMAGE_API:-36};google_apis;$abi"
+if "$adb" devices | grep -q "^${ANDROID_SERIAL}[[:space:]]"; then
+  echo "$ANDROID_SERIAL already in use" >&2; exit 1
+fi
+evidence=verify/android/emulator
+mkdir -p "$evidence"
+ANDROID_AVD_HOME=$(mktemp -d)
+export ANDROID_AVD_HOME
+pid=
+cleanup() {
+  if [ -n "$pid" ]; then
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" || true
+  fi
+  rm -rf "$ANDROID_AVD_HOME"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM
+"$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+  --name "$PAPIER_AVD" --package "$image" --device pixel_8 <<<no
+# Build 120 lost the API 36 emulator to a host SIGSEGV with SwiftShader GLES.
+# Isolate that image on Mesa. Keep the verified API 37.2 graphics path.
+graphics=(-gpu swiftshader)
+if [[ "$(uname -s)" == Linux ]]; then
+  if [[ "${PAPIER_IMAGE_API:-36}" == 36 ]]; then
+    graphics=(-gpu lavapipe)
+  else
+    graphics+=(-feature -Vulkan)
+  fi
+fi
+"$ANDROID_HOME/emulator/emulator" -avd "$PAPIER_AVD" -port 5558 -no-window -no-audio \
+  -no-boot-anim -no-snapshot "${graphics[@]}" -memory 3072 > "$evidence/boot.log" 2>&1 &
+pid=$!
+until [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; do
+  if ! kill -0 "$pid" 2>/dev/null || [ "$SECONDS" -gt 240 ]; then
+    tail -60 "$evidence/boot.log" >&2
+    exit 1
+  fi
+  sleep 2
+done
+# Google APIs x86_64 includes ARM translation. Fail closed if a newer image drops it.
+abis=$("$adb" shell getprop ro.product.cpu.abilist | tr -d '\r')
+echo "Emulator ABIs: $abis"
+case ",$abis," in
+  *,arm64-v8a,*) ;;
+  *) echo "The emulator cannot run Papier's ARM64 libraries" >&2; exit 1 ;;
+esac
+bin/papierctl smoke "$apk"

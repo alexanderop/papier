@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><version>1.1</version><numberOfRecords>1</numberOfRecords><records><record><recordSchema>oai_dc</recordSchema><recordPacking>xml</recordPacking><recordData><dc xmlns:dnb="http://d-nb.de/standards/dnbterms" xmlns="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:title>[Avanti, parla] ; Sprich mit mir : Roman / Lidia Ravera ; aus dem Italienischen von Annette Kopetzki</dc:title>
+  <dc:creator>Ravera, Lidia [Verfasser]</dc:creator>
+  <dc:creator>Kopetzki, Annette [Übersetzer]</dc:creator>
+  <dc:publisher>Hamburg : Rowohlt</dc:publisher>
+  <dc:date>2023</dc:date>
+  <dc:language>ger</dc:language>
+  <dc:identifier xmlns:tel="http://krait.kb.nl/coop/tel/handbook/telterms.html" xsi:type="tel:ISBN">978-3-498-00294-7 Festeinband : EUR 24.00 (DE), EUR 24.70 (AT)</dc:identifier>
+  <dc:identifier xmlns:tel="http://krait.kb.nl/coop/tel/handbook/telterms.html" xsi:type="tel:ISBN">3-498-00294-5</dc:identifier>
+  <dc:identifier xsi:type="dnb:IDN">1270623133</dc:identifier>
+  <dc:subject>850 Italienische, rumänische, rätoromanische Literatur</dc:subject>
+  <dc:subject>B Belletristik</dc:subject>
+  <dc:format>366 Seiten</dc:format>
+  <dc:relation>http://d-nb.info/1293754935</dc:relation>
+</dc></recordData><recordPosition>1</recordPosition></record></records><echoedSearchRetrieveRequest><version>1.1</version><query>num=9783498002947</query><xQuery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><maximumRecords>1</maximumRecords><recordSchema>oai_dc</recordSchema></echoedSearchRetrieveRequest></searchRetrieveResponse>

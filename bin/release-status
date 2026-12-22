@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Where a commit is on its way to the phones: published, pending, failure, pushed or not pushed.
+
+Usage: bin/release-status [commit]   (default HEAD)
+
+It asks GitHub: the release android-latest (its notes name the build and the commit it was built from, and GitHub keeps
+the digest of its papier.apk), whether main has the commit, and the runs of the Android APK workflow on main that include
+it. A push runs the workflow for its newest commit only, and only when it changes the app, so a commit is published by
+the first build from it or from a later commit. The first word of the answer, and the exit status, say where it is:
+
+  0 published    android-latest was built from this commit or a later one
+  1 failure      the newest run that includes it failed, or android-latest does not hold together
+  2 pending      a run that includes it is queued or running
+  3 pushed       main has it, but no run includes it yet (a push that changes no app path starts none)
+  4 not pushed   GitHub's main does not have it
+  5 unknown      GitHub could not be asked (no gh, not signed in, no network)
+"""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = "android.yml"
+RELEASE = "android-latest"
+EXIT = {"published": 0, "failure": 1, "pending": 2, "pushed": 3, "not pushed": 4, "unknown": 5}
+
+
+class Missing(Exception):
+    """GitHub has no such thing (HTTP 404, no release)."""
+
+
+class Unreachable(Exception):
+    """gh could not ask GitHub."""
+
+
+def gh(*args):
+    try:
+        done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise Unreachable(f"gh {' '.join(args[:2])}: {error}")
+    if done.returncode == 0:
+        return done.stdout
+    message = done.stderr.strip() or done.stdout.strip()
+    if "HTTP 404" in message or "release not found" in message:
+        raise Missing(message)
+    raise Unreachable(f"gh {' '.join(args[:2])}: {message}")
+
+
+_compared = {}
+
+
+def includes(newer, older):
+    """True when `newer` is `older` or comes after it in its history."""
+    key = (newer, older)
+    if key not in _compared:
+        try:
+            state = gh("api", f"repos/{{owner}}/{{repo}}/compare/{older}...{newer}", "--jq", ".status").strip()
+        except Missing:
+            state = "unknown commit"
+        _compared[key] = state in ("ahead", "identical")
+    return _compared[key]
+
+
+def release():
+    """android-latest as its notes and its assets describe it, or None when there is none."""
+    try:
+        data = json.loads(gh("release", "view", RELEASE, "--json", "name,body,url,assets"))
+    except Missing:
+        return None
+    body = data.get("body") or ""
+    commit = re.search(r"Commit: ([0-9a-f]{40})", body) or re.search(r"build \d+ from ([0-9a-f]{7,40})", body)
+    build = re.search(r"build (\d+)", data.get("name") or "") or re.search(r"build (\d+)", body)
+    noted = re.search(r"SHA-256: ([0-9a-f]{64})", body)
+    apk = next((asset for asset in data.get("assets") or [] if asset.get("name") == "papier.apk"), None)
+    return {
+        "commit": commit and commit.group(1),
+        "build": build and build.group(1),
+        "noted": noted and noted.group(1),
+        "digest": ((apk or {}).get("digest") or "").removeprefix("sha256:") or None,
+        "uploaded": (apk or {}).get("updatedAt"),
+        "apk": apk is not None,
+        "url": data.get("url") or "",
+    }
+
+
+def trouble(published):
+    """Why android-latest cannot be trusted to say what it holds, or None."""
+    if not published["commit"]:
+        return "its notes name no commit"
+    if not published["apk"]:
+        return "it has no papier.apk"
+    if not published["noted"]:
+        return "its notes name no SHA-256"
+    if not published["digest"]:
+        raise Unreachable("GitHub supplied no SHA-256 for papier.apk")
+    if published["digest"] != published["noted"]:
+        return f"its papier.apk is {published['digest']}, but the verified APK of its notes is {published['noted']}"
+    return None
+
+
+def failed_jobs(run):
+    try:
+        jobs = json.loads(gh("run", "view", str(run["databaseId"]), "--json", "jobs")).get("jobs") or []
+    except Missing:
+        return []
+    return [job["name"] for job in jobs if job.get("conclusion") in ("failure", "timed_out", "cancelled", "startup_failure")]
+
+
+def status(commit):
+    """(state, lines) for the full or abbreviated commit."""
+    short = commit[:7]
+    published = release()
+    if published:
+        problem = trouble(published)
+        if problem:
+            return "failure", [f"android-latest does not hold together: {problem}", published["url"]]
+        if includes(published["commit"], commit):
+            return "published", [
+                f"{short} is in build {published['build']} (from {published['commit'][:7]}), uploaded {published['uploaded']}",
+                f"papier.apk {published['noted']}, the APK the release journey passed",
+                published["url"],
+            ]
+    if not includes("main", commit):
+        return "not pushed", [f"GitHub's main does not have {short}: push it"]
+    runs = json.loads(gh("run", "list", "--workflow", WORKFLOW, "--branch", "main", "--limit", "30",
+                         "--json", "databaseId,number,headSha,status,conclusion,url"))
+    # Newest first: every run from a later commit includes this one, until the first from an earlier commit.
+    covering = []
+    for run in runs:
+        if not includes(run["headSha"], commit):
+            break
+        covering.append(run)
+    if not covering:
+        return "pushed", [f"main has {short}, but no run of {WORKFLOW} includes it yet; the next push that changes the app will"]
+    running = [run for run in covering if run["status"] != "completed"]
+    if running:
+        # The oldest goes first: the release of its build is the first that can have this commit.
+        run, later = running[-1], len(running) - 1
+        return "pending", [
+            f"run #{run['number']} ({run['status'].replace('_', ' ')}) from {run['headSha'][:7]} includes {short}"
+            + (f", and {later} after it" if later else ""),
+            run["url"],
+        ]
+    run = covering[0]
+    if run["conclusion"] == "success":
+        where = f"build {published['build']} from {published['commit'][:7]}" if published else "no release"
+        return "failure", [f"run #{run['number']} from {run['headSha'][:7]} passed, but android-latest is {where}, without {short}", run["url"]]
+    jobs = failed_jobs(run)
+    return "failure", [
+        f"run #{run['number']} from {run['headSha'][:7]} ended {run['conclusion']}"
+        + (f" in {', '.join(jobs)}" if jobs else ""),
+        run["url"],
+    ]
+
+
+def resolve(ref):
+    done = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], capture_output=True, text=True)
+    if done.returncode == 0:
+        return done.stdout.strip()
+    if re.fullmatch(r"[0-9a-f]{7,40}", ref):
+        return ref
+    raise Unreachable(f"no commit '{ref}' here")
+
+
+def main(argv):
+    if len(argv) > 1 or (argv and argv[0].startswith("-")):
+        print(__doc__.strip(), file=sys.stderr)
+        return EXIT["unknown"]
+    os.chdir(ROOT)
+    try:
+        state, lines = status(resolve(argv[0] if argv else "HEAD"))
+    except Unreachable as error:
+        state, lines = "unknown", [str(error)]
+    except (ValueError, KeyError) as error:
+        state, lines = "unknown", [f"GitHub answered what this cannot read: {error!r}"]
+    print(f"{state}: {lines[0]}")
+    for line in lines[1:]:
+        print(f"  {line}")
+    return EXIT[state]
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
