@@ -70,17 +70,33 @@ internal fun BookLine(book: Book) {
 internal fun LogSheet(model: Model, sheet: Sheet.Log, dispatch: (Msg) -> Unit) {
     val book = model.book(sheet.book) ?: return
     val old = sheet.entry?.let { id -> book.readings.firstNotNullOfOrNull { one -> one.entries.firstOrNull { it.id == id } } }
-    val length = book.edition.length
     val audio = book.edition.format == Format.AUDIO
     var at by rememberSaveable(sheet) { mutableIntStateOf(old?.position ?: book.current?.let(::position) ?: 0) }
     var minutes by rememberSaveable(sheet) { mutableIntStateOf(((old?.seconds ?: sheet.seconds) + 30) / 60) }
     var day by rememberSaveable(sheet) { mutableStateOf(old?.day ?: model.today) }
     var percent by rememberSaveable(sheet.book) { mutableStateOf(false) }
+    val askTotal = old == null && !audio && (book.edition.length == null || book.edition.rough)
+    var pages by rememberSaveable(sheet) { mutableStateOf("") }
+    val total = pages.toIntOrNull().takeIf { askTotal }
+    val error = when {
+        !askTotal || pages.isEmpty() -> null
+        total == null || total !in 1..MAX_LENGTH -> "Enter 1 to $MAX_LENGTH pages"
+        total < at -> "Total pages must be at least $at"
+        else -> null
+    }
+    val length = if (error == null) total ?: book.edition.length else null
     // Untouched minutes keep their seconds: the stepper only shows whole ones.
     val seconds = (old?.seconds ?: sheet.seconds).let { if ((it + 30) / 60 == minutes) it else minutes * 60 }
 
     AppSheet(if (old == null) "Log progress" else "Correct the entry", { dispatch(Msg.Nav.CloseSheet) }) {
         BookLine(book)
+        if (askTotal) {
+            TextInput(pages, { pages = it.filter(Char::isDigit); percent = false },
+                "Total pages (optional)", number = true, error = error)
+            if (book.edition.rough && pages.isEmpty() && length != null) {
+                Text("Using an estimate of ${counted(length, "page")}", color = PapierColors.MutedForeground)
+            }
+        }
         if (length != null) ChoiceGroup(listOf(false, true), percent, { if (it) "Percent" else if (audio) "Time" else "Page" }, { percent = it })
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val share = fraction(at, length)
@@ -97,7 +113,7 @@ internal fun LogSheet(model: Model, sheet: Sheet.Log, dispatch: (Msg) -> Unit) {
             IntStepper(minutes, { minutes = it }, "minutes read", step = 5, snap = 1, max = MAX_MINUTES)
         }
         HistoricalDay(day, model.today, dayText(day, model.today)) { day = it }
-        PrimaryButton(if (old == null) "Save progress" else "Save changes", { dispatch(Msg.Reading.Log(book.id, at, day, seconds, sheet.entry)) }, Modifier.fillMaxWidth())
+        PrimaryButton(if (old == null) "Save progress" else "Save changes", { dispatch(Msg.Reading.Log(book.id, at, day, seconds, sheet.entry, total)) }, Modifier.fillMaxWidth(), enabled = error == null)
         if (old != null) ConfirmButton("Delete entry", "Tap again to delete", { dispatch(Msg.Reading.DeleteEntry(book.id, old.id)) }, Modifier.fillMaxWidth())
     }
 }

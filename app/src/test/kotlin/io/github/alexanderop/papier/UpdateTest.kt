@@ -60,6 +60,28 @@ class UpdateTest {
         assertEquals(40, position(step.act().book("b").current!!))
     }
 
+    @Test fun `a total supplied with progress belongs to the edition and undoes with the entry`() {
+        val start = reading(null)
+        val log = Msg.Reading.Log("b", 50, TODAY, 0, totalPages = 200)
+        val saved = start.send(log)
+        assertEquals(200, saved.book("b").edition.length)
+        assertEquals("Daily goal reached · Page 50 of 200 · 25%", saved.snackbar?.text)
+        assertEquals(start.book("b"), saved.act().book("b"))
+        assertEquals("Page 100 of 200 · 50%", saved.log(100).snackbar?.text)
+        assertIgnored(start, log.copy(totalPages = 49))
+        assertIgnored(start, log.copy(totalPages = MAX_LENGTH + 1))
+        assertEquals(Sheet.Finish("b"), start.send(log.copy(totalPages = 50)).model.nav.sheet)
+    }
+
+    @Test fun `a reader can replace a catalogue estimate while logging`() {
+        val added = stepOf().send(Msg.Books.Add(dune, Shelf.READING))
+        val book = added.state.books.single()
+        val saved = added.send(Msg.Reading.Log(book.id, 50, TODAY, 0, totalPages = 600))
+        assertEquals(book.edition.copy(length = 600, rough = false), saved.book(book.id).edition)
+        val details = Msg.Find.Detailed("/books/OL2M", "/works/OL1W", Details(length = 612))
+        assertEquals(600, saved.send(details).book(book.id).edition.length)
+    }
+
     @Test fun `an Undo that comes after another change is refused, not applied over it`() {
         val first = reading().log(40)
         val undo = first.snackbar!!.onAction!!
@@ -70,9 +92,9 @@ class UpdateTest {
 
     @Test fun `reaching the daily goal is said once`() {
         val step = reading().log(25)
-        assertEquals("Daily goal reached", step.snackbar?.text)
+        assertEquals("Daily goal reached · Page 25 of 300 · 8%", step.snackbar?.text)
         assertEquals(listOf(Feel.SUCCESS), step.feels)
-        assertNotEquals("Daily goal reached", step.log(30).snackbar?.text)
+        assertEquals("Page 30 of 300 · 10%", step.log(30).snackbar?.text)
     }
 
     @Test fun `the last page opens Finish, and finishing keeps the length of that day`() {

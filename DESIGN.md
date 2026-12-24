@@ -49,7 +49,7 @@ the future is not offered. "Not sure" is an answer for a book read long ago.
 
 | Task | How |
 | --- | --- |
-| Log progress | Page, or percent. "I finished it" jumps to the end, and the last page opens Finish. |
+| Log progress | Page, or percent. Supply a missing or estimated page count here to see the percentage. "I finished it" jumps to the end, and the last page opens Finish. |
 | Correct an entry | Tap it on the book's page. The pages of the entry after it follow. |
 | Time a session | Start session. Back leaves it running. Done reading opens the log with its minutes; closing that keeps the session paused. |
 | Add one book | Search, scan, photograph the front, type the ISBN or write it down. Each way ends in the same preview. |

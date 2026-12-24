@@ -2,6 +2,7 @@ package io.github.alexanderop.papier.app.elm
 
 import io.github.alexanderop.papier.core.Book
 import io.github.alexanderop.papier.core.Entry
+import io.github.alexanderop.papier.core.Format
 import io.github.alexanderop.papier.core.MAX_LENGTH
 import io.github.alexanderop.papier.core.MAX_SECONDS
 import io.github.alexanderop.papier.core.MAX_TEXT
@@ -87,8 +88,14 @@ private fun log(msg: Msg.Reading.Log, model: Model, env: Env, today: String): Ne
             })
         }.withNav { copy(sheet = null) }.only()
     }
-    val position = msg.position.coerceIn(0, before.edition.length ?: MAX_LENGTH)
-    val after = opened(before, day, env).withCurrent { one ->
+    val edition = before.edition
+    val book = msg.totalPages?.let { total ->
+        if (edition.format == Format.AUDIO || (edition.length != null && !edition.rough)) return model.only()
+        if (total !in 1..MAX_LENGTH || total < msg.position) return model.only()
+        before.copy(edition = edition.copy(length = total, rough = false))
+    } ?: before
+    val position = msg.position.coerceIn(0, book.edition.length ?: MAX_LENGTH)
+    val after = opened(book, day, env).withCurrent { one ->
         one.copy(entries = one.entries + Entry(env.newId(), day, env.now, position, seconds), started = minOf(one.started ?: day, day))
     }
     // The sheet that opened from a stopped session has used up its time.
@@ -98,9 +105,9 @@ private fun log(msg: Msg.Reading.Log, model: Model, env: Env, today: String): Ne
         .let { next -> if (fromSession) next.withNav { copy(pages = pages.filterNot { it == Page.SessionPage }) } else next }
     val goalAfter = dailyProgress(logged.state.goals, logged.copy(today = today).readToday)
     val reached = goalAfter?.met == true && goalBefore?.met != true
-    val done = position(after.current ?: return model.only()) == before.edition.length
+    val done = position(after.current ?: return model.only()) == after.edition.length
     if (done) return logged.withNav { copy(sheet = Sheet.Finish(before.id)) }.only(feel(Feel.SUCCESS))
-    val text = if (reached) "Daily goal reached" else progressText(after).orEmpty()
+    val text = (if (reached) "Daily goal reached · " else "") + progressText(after).orEmpty()
     return logged.withNav { copy(sheet = null) }.only(feel(if (reached) Feel.SUCCESS else Feel.TAP), say(text, "Undo", Msg.Books.Revert(before, after)))
 }
 

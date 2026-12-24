@@ -80,7 +80,7 @@ sealed interface Msg {
 
     sealed interface Reading : Msg {
         data class Start(val book: String) : Reading
-        data class Log(val book: String, val position: Int, val day: String, val seconds: Int, val entry: String? = null) : Reading
+        data class Log(val book: String, val position: Int, val day: String, val seconds: Int, val entry: String? = null, val totalPages: Int? = null) : Reading
         data class DeleteEntry(val book: String, val entry: String) : Reading
         data class Pause(val book: String, val paused: Boolean) : Reading
         data class Finish(val book: String, val day: String, val rating: Int?, val review: String) : Reading

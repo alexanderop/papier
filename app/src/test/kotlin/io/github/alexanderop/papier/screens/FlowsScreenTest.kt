@@ -31,6 +31,23 @@ class FlowsScreenTest {
     private fun send(msg: Msg) { screen.runOnUiThread { Papier.dispatch(msg) }; screen.waitForIdle() }
     private fun field(label: String, text: String) { screen.onNodeWithText(label).performTextClearance(); screen.onNodeWithText(label).performTextInput(text); screen.waitForIdle() }
 
+    @Test fun `a missing page count can be supplied while logging and survives restart`() {
+        screen.tap("Search by title")
+        screen.tap("Write it down yourself")
+        field("Title", "Maman")
+        screen.tap("Add to library")
+        screen.tap("Start reading")
+        screen.tap("Log progress")
+        screen.tap(Regex("page reached 0"))
+        screen.type("50")
+        screen.done()
+        field("Total pages (optional)", "200")
+        screen.has("25% of 200 pages")
+        screen.tap("Save progress")
+        app.restart()
+        screen.has(Regex("Page 50 of 200 · 25%.*"))
+    }
+
     @Test fun `scan one volume, catch up on a series and continue from the library`() {
         app.answers("isbn/9783755501763", "dnb/9783755501763", "series/129957730X")
         app.camera { it(Msg.Find.Scanned("9783755501763")) }
