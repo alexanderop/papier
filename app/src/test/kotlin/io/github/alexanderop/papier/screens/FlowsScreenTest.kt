@@ -77,6 +77,25 @@ class FlowsScreenTest {
         assertEquals(10, persistedState().books.size)
     }
 
+    @Test fun `scan a publisher-confirmed edition missing from both catalogues`() {
+        val isbn = "9781037420894"
+        app.answers("isbn/$isbn", "dnb/$isbn")
+        app.camera { it(Msg.Find.Scanned(isbn)) }
+        screen.tap("Search by title")
+        screen.tap("Scan a barcode")
+        screen.await("Think Faster, Talk Smarter")
+        screen.tap("Start reading")
+        screen.has("Log progress")
+        app.restart()
+        val book = persistedState().books.single()
+        assertEquals("Think Faster, Talk Smarter", book.title)
+        assertEquals(listOf("Matt Abrahams"), book.authors)
+        assertEquals(isbn, book.edition.isbn)
+        assertEquals(288, book.edition.length)
+        assertTrue(!book.edition.rough)
+        assertEquals(Shelf.READING, book.shelf)
+    }
+
     @Test fun `search, start, log, finish and rate a book, and find it after a restart`() {
         app.answers("search/dune", "record/books-OL7500941M", "record/works-OL893414W")
         screen.has("What are you reading?")

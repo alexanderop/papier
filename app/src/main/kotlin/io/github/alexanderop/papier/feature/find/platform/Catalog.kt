@@ -20,6 +20,7 @@ import io.github.alexanderop.papier.feature.find.isRecord
 import io.github.alexanderop.papier.feature.find.searchAnswer
 import io.github.alexanderop.papier.feature.find.supplementedBy
 import io.github.alexanderop.papier.feature.find.with
+import io.github.alexanderop.papier.feature.find.publisherEdition
 import io.github.alexanderop.papier.feature.find.workRecord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +92,11 @@ class Catalog(context: Context) {
             val pair = omnibusBooks(isbn).firstOrNull { it.edition.isbn == isbn }
             if (pair != null) {
                 done(LookupAnswer.Found(Candidate(pair.title, pair.authors, pair.edition)))
+                return@launch
+            }
+            val known = publisherEdition(isbn)
+            if (known != null) {
+                done(LookupAnswer.Found(known))
                 return@launch
             }
             val found = get("isbn", isbn, "$BASE/search.json?q=${encode("isbn:$isbn")}&limit=5&fields=${encode(SEARCH_FIELDS)}").let { searchAnswer(it.status, it.text, isbn) }

@@ -57,7 +57,7 @@ ISBN list because Open Library only indexes some of them. Unmatched slots never 
 ## Finding a book
 
 `feature/find/Search.kt` is a machine of its own: every search has an id, and only the answer with the id that is waited
-for counts. A lookup asks Open Library for the ISBN, then its edition record for the exact length; an ISBN it does not
+for counts. A lookup first checks the small set of exact, publisher-verified missing editions in `PublisherEditions.kt`, then asks Open Library for the ISBN and its edition record for the exact length; an ISBN it does not
 know goes to the German National Library. For 978-3 books without an exact print length or edition cover, the same library fills gaps
 in the Open Library edition. Google Books is not used: without a key its shared quota is used up.
 
