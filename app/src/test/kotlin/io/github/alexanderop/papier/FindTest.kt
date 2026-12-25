@@ -109,6 +109,16 @@ class FindTest {
         assertEquals(LookupAnswer.Failed, dnbAnswer(500, null, "x"))
     }
 
+    @Test fun `publisher fallback is limited to the exact ISBN`() {
+        val edition = publisherEdition("9781037420894")
+        assertNotNull(edition)
+        assertEquals(288, edition?.edition?.length)
+        assertEquals("9781037420894", edition?.edition?.isbn)
+        // The previous UK paperback and unrelated books must not inherit the revised edition.
+        assertNull(publisherEdition("9781035024971"))
+        assertNull(publisherEdition("9780735211292"))
+    }
+
     @Test fun `an old answer never shows under new words`() {
         var ids = 0
         fun Search.after(event: SearchEvent) = searchAfter(this, event) { "r${++ids}" }
