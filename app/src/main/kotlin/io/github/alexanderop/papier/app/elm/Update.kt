@@ -78,8 +78,11 @@ private fun follow(before: Model, after: Model, cmds: List<Cmd>): Next {
         addAll(cmds)
         if (pictures != null) add(pictures)
         if (notice) addAll(sessionNotice(model))
-        val widget = widgetContent(model)
-        if (widget != widgetContent(before)) add(Cmd.ShowWidget(widget))
+        if (model.state.books != before.state.books || model.state.goals != before.state.goals ||
+            model.state.session?.bookId != before.state.session?.bookId || model.today != before.today || model.covers != before.covers) {
+            val widget = widgetContent(model)
+            if (widget != widgetContent(before)) add(Cmd.ShowWidget(widget))
+        }
     }
 }
 

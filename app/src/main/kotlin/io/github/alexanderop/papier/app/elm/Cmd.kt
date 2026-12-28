@@ -10,7 +10,7 @@ enum class Feel { TAP, WARNING, SUCCESS, DONE }
 data class SessionNotice(val title: String, val startedAt: Long, val running: Boolean, val text: String)
 
 /** The home-screen widget. A null [percent] shows no bar. */
-data class WidgetContent(val book: String?, val title: String, val line: String, val percent: Int?, val cover: String?)
+data class WidgetContent(val book: String?, val title: String, val line: String, val percent: Int?, val cover: String?, val mission: String = "")
 
 /** A side effect as data. The runtime carries it out and decides nothing. */
 sealed interface Cmd {

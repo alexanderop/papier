@@ -321,10 +321,14 @@ class UpdateTest {
         assertEquals(Nav(Tab.LIBRARY, listOf(Page.BookPage("b"))), reading().send(Msg.Nav.Restore(nav, Lenses())).model.nav)
     }
 
-    @Test fun `the widget follows the open book and nothing else`() {
+    @Test fun `the widgets follow the open book and reading mission`() {
         val step = reading()
-        assertEquals(WidgetContent("b", "Dune", "Page 0 of 300 · 0%", 0, null), step.cmds.filterIsInstance<Cmd.ShowWidget>().single().content)
-        assertEquals(20, step.log(60).cmds.filterIsInstance<Cmd.ShowWidget>().single().content.percent)
+        assertEquals(WidgetContent("b", "Dune", "Page 0 of 300 · 0%", 0, null, "Today: 130 pages left"), step.cmds.filterIsInstance<Cmd.ShowWidget>().single().content)
+        val widget = step.log(60).cmds.filterIsInstance<Cmd.ShowWidget>().single().content
+        assertEquals(20, widget.percent)
+        assertEquals("Today: 70 pages left", widget.mission)
+        val changedGoal = step.send(Msg.Settings.SetGoals(step.state.goals.copy(yearly = null)))
+        assertEquals("", changedGoal.cmds.filterIsInstance<Cmd.ShowWidget>().single().content.mission)
         assertTrue(step.send(Msg.Nav.Select(Tab.STATS)).cmds.none { it is Cmd.ShowWidget })
         assertNull(step.send(Msg.Reading.Finish("b", TODAY, null, "")).cmds.filterIsInstance<Cmd.ShowWidget>().single().content.book)
     }

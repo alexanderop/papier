@@ -36,6 +36,7 @@ import io.github.alexanderop.papier.feature.reading.progressText
 import io.github.alexanderop.papier.feature.reading.readingDays
 import io.github.alexanderop.papier.feature.reading.streak
 import io.github.alexanderop.papier.feature.stats.finished
+import io.github.alexanderop.papier.feature.stats.readingPlan
 import io.github.alexanderop.papier.feature.stats.week
 import io.github.alexanderop.papier.feature.stats.yearProgress
 import java.time.format.DateTimeFormatter
@@ -211,11 +212,24 @@ private fun WeekCard(size: CardSize, model: Model, dispatch: (Msg) -> Unit) {
     fun amount(read: io.github.alexanderop.papier.feature.reading.DayRead) = if (pages) read.pages else (read.seconds / 60).toInt()
     fun text(amount: Int) = if (pages) counted(amount, "page") else durationText(amount * 60L)
     val total = days.sumOf { amount(it.read) }
+    val plan = remember(model.state.books, model.state.goals, model.today) { readingPlan(model.state.books, model.state.goals, model.today) }
     Tile("This week", size, { dispatch(Msg.Nav.Select(Tab.STATS)) }) {
         TileValue(text(total), size == CardSize.SIMPLE)
         if (size == CardSize.SIMPLE) TileNote("since Monday")
         else Bars(days.map { BarData(it.letter, amount(it.read), "${dayText(it.day, model.today)}: ${text(amount(it.read))}", it.day == model.today) }, if (size == CardSize.FULL) 72.dp else 40.dp, goal = model.state.goals.daily)
         if (size == CardSize.FULL) TileNote("Read on ${days.count { it.read.pages > 0 || it.read.seconds > 0 }} of ${days.count { it.day <= model.today }} days")
+        if (plan != null) {
+            if (size != CardSize.SIMPLE && !plan.yearReached) {
+                Text("Reading plan", style = MaterialTheme.typography.labelLarge, color = PapierColors.Primary, fontWeight = FontWeight.Bold)
+                TileNote("${plan.amount(plan.thisWeek)} of ${plan.amount(plan.weeklyTarget)} this week")
+                ProgressTrack(plan.fraction, PapierColors.Primary)
+            }
+            TileNote(plan.mission)
+            if (size == CardSize.FULL && !plan.yearReached) {
+                TileNote("Based on ${plan.amount(plan.typicalBook)} per book${if (plan.estimated) " (estimate)" else " from your recent books"}")
+                TileNote("Recent pace: ${plan.amount(plan.recentWeek)} per week · Make up missed days any time this week")
+            }
+        }
     }
 }
 

@@ -13,6 +13,9 @@ import io.github.alexanderop.papier.app.elm.*
 import io.github.alexanderop.papier.core.*
 import io.github.alexanderop.papier.core.ui.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,6 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +33,7 @@ import io.github.alexanderop.papier.feature.reading.readingDays
 import io.github.alexanderop.papier.feature.stats.Finished
 import io.github.alexanderop.papier.feature.stats.Named
 import io.github.alexanderop.papier.feature.stats.Stats
+import io.github.alexanderop.papier.feature.stats.bookshelf
 import io.github.alexanderop.papier.feature.stats.calendar
 import io.github.alexanderop.papier.feature.stats.lengthOf
 import io.github.alexanderop.papier.feature.stats.statsOf
@@ -40,6 +46,14 @@ internal fun StatsScreen(model: Model, dispatch: (Msg) -> Unit, medals: @Composa
     val books = model.state.books
     val stats = remember(books, year) { statsOf(books, year) }
     val years = remember(books, model.today) { years(books, model.today) }
+    val currentYear = model.today.take(4).toIntOrNull()
+    val nextYear = currentYear?.plus(1)
+    val goal = model.state.goals.yearly.takeIf { year != null && (year == currentYear || year == nextYear) }
+    val slots = remember(books, year, goal) { if (year == null) emptyList() else bookshelf(books, year, goal) }
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val columns = if (largeText()) 3 else if (width < 360.dp) 4 else 5
+    val shelfRows = slots.chunked(columns)
+    var shelfExpanded by rememberSaveable(year) { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = ScreenInset, end = ScreenInset, bottom = ScreenBottom), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "header") {
             Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -47,18 +61,34 @@ internal fun StatsScreen(model: Model, dispatch: (Msg) -> Unit, medals: @Composa
                     ScreenTitle("Stats", Modifier.weight(1f))
                     if (!stats.empty) IconButton({ dispatch(Msg.Data.ShareRecap(year, picture = true)) }) { Icon(Icons.Share, contentDescription = "Share ${year ?: "all years"} as a picture") }
                 }
-                val choices = years + listOf(null)
+                val choices = (listOfNotNull(nextYear) + years).distinct() + listOf(null)
                 ChipRow(selected = choices.indexOf(year), contentPadding = PaddingValues(0.dp)) {
                     items(choices.size) { index -> FilterChip(year == choices[index], { dispatch(Msg.Nav.ShowYear(choices[index])) }, { Text(choices[index]?.toString() ?: "All years") }) }
                 }
             }
         }
         item(key = "medals") { medals() }
+        if (!stats.empty) item(key = "total") { Total(stats, model) }
+        if (year != null && (slots.isNotEmpty() || year == currentYear || year == nextYear)) {
+            item(key = "shelf-header") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SectionTitle("$year bookshelf")
+                    Text(if (goal == null) "${counted(stats.finished.size, "book")} finished" else "${stats.finished.size} of ${counted(goal, "book")}", color = PapierColors.MutedForeground)
+                    if (year == nextYear) TileNote("Plan ahead · Uses your yearly goal in Settings")
+                    if (goal == null && (year == currentYear || year == nextYear)) SecondaryButton("Set yearly goal", { dispatch(Msg.Nav.Open(Page.Settings)) })
+                }
+            }
+            items(if (shelfExpanded) shelfRows.size else minOf(2, shelfRows.size), key = { "shelf-$it" }) { index ->
+                ShelfRow(shelfRows[index], columns, dispatch)
+            }
+            if (shelfRows.size > 2) item(key = "shelf-expand") {
+                SecondaryButton(if (shelfExpanded) "Show less" else "Show all ${slots.size} slots", { shelfExpanded = !shelfExpanded })
+            }
+        }
         if (stats.empty) {
             item(key = "empty") { EmptyPanel("Nothing read ${if (year == null) "yet" else "in $year"}", "Log your reading and this page fills with your year in books.") }
             return@LazyColumn
         }
-        item(key = "total") { Total(stats, model) }
         item(key = "bars") {
             Panel(if (year == null) "Books by year" else "Books by month") {
                 Bars(stats.bars.map { BarData(it.label, it.books, "${it.name}: ${counted(it.books, "book")}, ${counted(it.pages, "page")}") }, 96.dp)
@@ -153,5 +183,31 @@ private fun Extreme(label: String, one: Finished, value: String, dispatch: (Msg)
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { dispatch(Msg.Nav.Open(Page.BookPage(book.id))) }.heightIn(min = 56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         BookCover(book.title, book.author, book.edition.cover, Modifier.width(36.dp))
         Column(Modifier.weight(1f)) { Text(book.title, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis); TileNote("$label · $value") }
+    }
+}
+
+/** One shelf at a time: large goals do not compose hundreds of covers offscreen. */
+@Composable
+private fun ShelfRow(slots: List<Finished?>, columns: Int, dispatch: (Msg) -> Unit) {
+    PapierCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (one in slots) {
+                    if (one == null) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).border(1.dp, PapierColors.MutedForeground.copy(alpha = 0.4f), RoundedCornerShape(5.dp)).background(PapierColors.Muted.copy(alpha = 0.3f), RoundedCornerShape(5.dp)).semantics { contentDescription = "Empty bookshelf slot" })
+                        }
+                    } else {
+                        val book = one.book
+                        Column(Modifier.weight(1f).clickable(role = Role.Button) { dispatch(Msg.Nav.Open(Page.BookPage(book.id))) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            BookCover(book.title, book.author, book.edition.cover, Modifier.fillMaxWidth())
+                            Text(book.title, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                repeat(columns - slots.size) { Spacer(Modifier.weight(1f)) }
+            }
+            Spacer(Modifier.fillMaxWidth().padding(top = 5.dp).height(3.dp).background(PapierColors.Muted))
+        }
     }
 }

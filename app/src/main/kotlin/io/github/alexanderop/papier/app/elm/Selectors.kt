@@ -16,6 +16,7 @@ import io.github.alexanderop.papier.feature.reading.percentOf
 import io.github.alexanderop.papier.feature.reading.position
 import io.github.alexanderop.papier.feature.reading.progressText
 import io.github.alexanderop.papier.feature.reading.readingDays
+import io.github.alexanderop.papier.feature.stats.readingPlan
 
 fun Model.book(id: String?): Book? = state.books.firstOrNull { it.id == id }
 
@@ -65,9 +66,10 @@ fun missingCovers(model: Model): Cmd.FetchCovers? {
 
 /** The book touched last, or what to do without one. The cover only once it is on the phone. */
 fun widgetContent(model: Model): WidgetContent {
-    val book = model.readingNow.firstOrNull() ?: return WidgetContent(null, "No open book", "Tap to pick one", null, null)
+    val mission = readingPlan(model.state.books, model.state.goals, model.today)?.mission.orEmpty()
+    val book = model.readingNow.firstOrNull() ?: return WidgetContent(null, "No open book", "Tap to pick one", null, null, mission)
     val share = book.current?.let { fraction(position(it), book.edition.length) }
-    return WidgetContent(book.id, book.title, progressText(book).orEmpty(), share?.let(::percentOf), book.edition.cover?.takeIf { coverKey(it) in model.covers })
+    return WidgetContent(book.id, book.title, progressText(book).orEmpty(), share?.let(::percentOf), book.edition.cover?.takeIf { coverKey(it) in model.covers }, mission)
 }
 
 fun sessionNotice(model: Model): List<Cmd> {
