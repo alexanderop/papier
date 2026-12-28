@@ -31,6 +31,18 @@ class FlowsScreenTest {
     private fun send(msg: Msg) { screen.runOnUiThread { Papier.dispatch(msg) }; screen.waitForIdle() }
     private fun field(label: String, text: String) { screen.onNodeWithText(label).performTextClearance(); screen.onNodeWithText(label).performTextInput(text); screen.waitForIdle() }
 
+    @Test @Fixture("reader") fun `the adaptive plan and yearly bookshelf are visible from Today and Stats`() {
+        screen.has("Reading plan")
+        screen.has(Regex("""Today: \d+ .* left|Today's reading done|Week goal reached|Year goal reached"""))
+        screen.tab("Stats")
+        screen.has("2026 bookshelf")
+        screen.has(Regex("""\d+ of \d+ books"""))
+        screen.tap("2027")
+        screen.has("2027 bookshelf", "0 of 12 books", "Empty bookshelf slot")
+        screen.tap("Show all 12 slots")
+        screen.has("Show less")
+    }
+
     @Test fun `a missing page count can be supplied while logging and survives restart`() {
         screen.tap("Search by title")
         screen.tap("Write it down yourself")

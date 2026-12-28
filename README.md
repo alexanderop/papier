@@ -23,7 +23,10 @@ allow the install. A new version installs over the old one and keeps your librar
 - **Log in two seconds.** Page, percent or minutes. A timer for a reading session keeps counting while the phone is
   locked. Print, e-books and audiobooks.
 - **Keep lines.** Photograph a passage and Papier types it out, on the phone.
-- **See your year.** Books, pages, hours, streaks, ratings, a calendar, and a picture to share.
+- **See your year.** Books, pages, hours, streaks, ratings, a calendar, and a picture to share. Fill your yearly
+  bookshelf with the covers of finished books, or preview next year's goal in Stats.
+- **Plan your reading.** Your editable yearly goal and recent books give you a weekly estimate in pages or minutes.
+  Spread the remaining reading over the days left, and add the Reading mission widget to see today's share.
 - **Make Today yours.** Eight cards in three sizes, in your order. A home-screen widget for the open book.
 - **Read again, stop, correct.** Each reading keeps its own dates, stars and log. Nearly everything can be undone.
 - **Take it with you.** Import from Goodreads. Back up to one file and restore it anywhere.
