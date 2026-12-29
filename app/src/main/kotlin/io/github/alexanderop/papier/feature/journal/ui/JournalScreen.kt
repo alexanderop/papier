@@ -44,6 +44,9 @@ internal fun JournalScreen(model: Model, dispatch: (Msg) -> Unit) {
             }
         }
         if (lens.journalNotes) {
+            item(key = "daily-review") {
+                SecondaryButton("Daily Review", { dispatch(Msg.Nav.Open(Page.DailyReview)) }, Modifier.fillMaxWidth(), Icons.Quote)
+            }
             if (any) {
                 item(key = "search") {
                     Column {

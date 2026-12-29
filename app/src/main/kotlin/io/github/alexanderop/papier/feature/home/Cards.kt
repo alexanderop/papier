@@ -14,6 +14,7 @@ enum class CardKind(val label: String, val about: String) {
     @SerialName("next") NEXT("Up next", "The top of your want to read shelf"),
     @SerialName("recent") RECENT("Recently finished", "The last books you finished"),
     @SerialName("quote") QUOTE("A quote", "One of your quotes, a new one each day"),
+    @SerialName("daily_review") DAILY_REVIEW("Daily Review", "Revisit up to five saved quotes each day"),
 }
 
 @Serializable
@@ -30,6 +31,7 @@ val DEFAULT_CARDS = listOf(
     TodayCard(CardKind.READING, CardSize.FULL),
     TodayCard(CardKind.GOAL, CardSize.MEDIUM),
     TodayCard(CardKind.STREAK, CardSize.MEDIUM),
+    TodayCard(CardKind.DAILY_REVIEW, CardSize.FULL),
     TodayCard(CardKind.WEEK, CardSize.FULL),
     TodayCard(CardKind.YEAR, CardSize.MEDIUM),
     TodayCard(CardKind.NEXT, CardSize.MEDIUM),

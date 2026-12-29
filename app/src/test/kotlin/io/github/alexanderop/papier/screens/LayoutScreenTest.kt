@@ -28,7 +28,7 @@ class LayoutScreenTest {
     private fun walk() {
         val problems = mutableListOf<String>()
         val stops = Tab.entries.map { Msg.Nav.Select(it) } +
-            listOf(Page.BookPage("hail"), Page.BookPage("piranesi"), Page.Add, Page.Pile, Page.Edit("hail"), Page.Settings, Page.Cards, Page.Medals).map { Msg.Nav.Open(it) } +
+            listOf(Page.BookPage("hail"), Page.BookPage("piranesi"), Page.Add, Page.Pile, Page.Edit("hail"), Page.Settings, Page.Cards, Page.Medals, Page.DailyReview).map { Msg.Nav.Open(it) } +
             listOf(Msg.Session.Start("hail"), Msg.Nav.ShowJournal(false),
                 Msg.Nav.Show(Sheet.Track(Book("", "Homunculus 1"))), Msg.Books.Track("Homunculus", 1, 10, 4))
         for (stop in stops) {

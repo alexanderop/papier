@@ -5,6 +5,8 @@ import io.github.alexanderop.papier.app.state.*
 import io.github.alexanderop.papier.core.*
 import io.github.alexanderop.papier.feature.find.*
 import io.github.alexanderop.papier.feature.home.*
+import io.github.alexanderop.papier.feature.journal.ReviewChoice
+import io.github.alexanderop.papier.feature.journal.dailyReview
 import io.github.alexanderop.papier.feature.library.*
 import io.github.alexanderop.papier.feature.reading.*
 import io.github.alexanderop.papier.feature.transfer.*
@@ -38,7 +40,11 @@ class WalkTest {
         val text = listOf("", "  ", "Words", "x".repeat(50)).random(this)
         val snack = step.snackbar?.onAction
         if (snack != null && nextInt(4) == 0) return snack
-        return when (nextInt(66)) {
+        return when (nextInt(67)) {
+            66 -> {
+                val current = dailyReview(model.state.books, model.today).remaining.firstOrNull()
+                Msg.Notes.Review(current?.book?.id ?: id, current?.note?.id ?: note, model.today, ReviewChoice.entries.random(this))
+            }
             62 -> Msg.Books.Ownership(id)
             63 -> Msg.Books.Ungroup(book.volume?.group ?: "missing")
             64 -> Msg.Find.SeriesFound(model.seriesRequest ?: "stale", emptyList())
@@ -46,7 +52,7 @@ class WalkTest {
             0 -> Msg.App.Foreground(nextBoolean()); 1 -> Msg.App.Background; 2 -> Msg.App.Tick
             3 -> Msg.App.CoverReady(coverById(nextInt(1, 5))); 4 -> Msg.App.CoverMissing(coverById(nextInt(1, 5))); 5 -> Msg.App.NotificationsAnswered(nextBoolean())
             6 -> Msg.Nav.Select(Tab.entries.random(this))
-            7 -> Msg.Nav.Open(listOf(Page.BookPage(id), Page.Add, Page.Pile, Page.Edit(id), Page.Edit(null), Page.SessionPage, Page.Settings, Page.Cards, Page.Medals).random(this))
+            7 -> Msg.Nav.Open(listOf(Page.BookPage(id), Page.Add, Page.Pile, Page.Edit(id), Page.Edit(null), Page.SessionPage, Page.Settings, Page.Cards, Page.Medals, Page.DailyReview).random(this))
             8 -> Msg.Nav.Back
             9, 10 -> Msg.Nav.Show(listOf(Sheet.Log(id), Sheet.Log(id, entry), Sheet.Finish(id), Sheet.EditReading(id, reading.id), Sheet.WriteNote(id), Sheet.WriteNote(null), Sheet.WriteNote(id, note), Sheet.Isbn(), Sheet.Preview(candidate), Sheet.Collections(id), Sheet.Cover(id)).random(this))
             11 -> Msg.Nav.CloseSheet

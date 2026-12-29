@@ -7,6 +7,8 @@ import io.github.alexanderop.papier.core.MAX_VOLUMES
 import io.github.alexanderop.papier.core.MAX_LENGTH
 import io.github.alexanderop.papier.core.MAX_SECONDS
 import io.github.alexanderop.papier.core.Outcome
+import io.github.alexanderop.papier.core.NoteKind
+import io.github.alexanderop.papier.core.valid
 import io.github.alexanderop.papier.core.Reading
 import io.github.alexanderop.papier.core.Shelf
 import io.github.alexanderop.papier.core.isbn13
@@ -29,7 +31,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Raise it with a change an older app cannot read, and add the step from the version before to [MIGRATIONS]. */
-const val STATE_VERSION = 2
+const val STATE_VERSION = 3
 
 @Serializable
 data class Settings(val accent: Accent = Accent.PAPER, val haptics: Boolean = true)
@@ -69,6 +71,8 @@ sealed interface Loaded {
 private val MIGRATIONS: Map<Int, (JsonObject) -> JsonObject> = mapOf(
     // Version 1 books are standalone. The optional volume field defaults to null.
     1 to { old -> JsonObject(old + ("version" to JsonPrimitive(2))) },
+    // Version 2 notes have no repetition history, so every quote starts unreviewed.
+    2 to { old -> JsonObject(old + ("version" to JsonPrimitive(3))) },
 )
 
 fun loadState(text: String): Loaded {
@@ -97,7 +101,9 @@ fun repaired(state: AppState): AppState {
             collections = book.collections.distinct().filter { it in known },
             edition = book.edition.copy(isbn = book.edition.isbn?.let(::isbn13), length = book.edition.length?.takeIf { it in 1..MAX_LENGTH }),
             readings = book.readings.distinctBy { it.id }.let { all -> all.mapIndexed { index, reading -> repaired(reading, last = index == all.lastIndex) } },
-            notes = book.notes.distinctBy { it.id },
+            notes = book.notes.distinctBy { it.id }.map { note ->
+                note.copy(repetition = note.repetition?.takeIf { note.kind == NoteKind.QUOTE && it.valid() })
+            },
         )
     }
     return state.copy(

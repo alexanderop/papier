@@ -21,6 +21,7 @@ import io.github.alexanderop.papier.feature.find.ui.PreviewSheet
 import io.github.alexanderop.papier.feature.home.ui.CardsPage
 import io.github.alexanderop.papier.feature.home.ui.TodayScreen
 import io.github.alexanderop.papier.feature.journal.ui.JournalScreen
+import io.github.alexanderop.papier.feature.journal.ui.DailyReviewPage
 import io.github.alexanderop.papier.feature.journal.ui.NoteSheet
 import io.github.alexanderop.papier.feature.library.ui.SeriesScreen
 import io.github.alexanderop.papier.feature.library.ui.TrackSheet
@@ -57,6 +58,7 @@ internal fun PageContent(page: Page, model: Model, version: String, dispatch: (M
         Page.Settings -> SettingsPage(model, version, dispatch)
         Page.Cards -> CardsPage(model, dispatch)
         Page.Medals -> MedalsPage(model, dispatch)
+        Page.DailyReview -> DailyReviewPage(model, dispatch)
     }
 }
 

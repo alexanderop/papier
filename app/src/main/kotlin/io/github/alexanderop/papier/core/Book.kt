@@ -79,7 +79,17 @@ data class Note(
     val text: String,
     val position: Int? = null,
     val at: Long,
+    /** Local calendar day and interval of the last Daily Review rating; null for an unreviewed quote. */
+    val repetition: QuoteRepetition? = null,
 )
+
+@Serializable
+data class QuoteRepetition(val reviewedOn: String, val intervalDays: Int)
+
+const val MAX_QUOTE_INTERVAL = 90
+
+fun QuoteRepetition.valid(): Boolean =
+    parseDay(reviewedOn)?.year?.let { it in 1..9999 } == true && intervalDays in 1..MAX_QUOTE_INTERVAL
 
 @Serializable
 data class Book(

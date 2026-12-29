@@ -119,6 +119,19 @@ internal fun short(text: String): String = if (text.length <= SHORT) text else t
 private const val SHORT = 32
 
 internal fun notes(msg: Msg.Notes, model: Model, env: Env): Next = when (msg) {
+    is Msg.Notes.Review -> {
+        val today = io.github.alexanderop.papier.core.dayOf(env.now, env.zone)
+        val current = io.github.alexanderop.papier.feature.journal.dailyReview(model.state.books, today).remaining.firstOrNull()
+        if (model.nav.page != Page.DailyReview || model.nav.sheet != null || msg.day != today ||
+            current == null || current.book.id != msg.book || current.note.id != msg.note) model.only()
+        else model.changed(msg.book, "Review saved") { book ->
+            book.copy(notes = book.notes.map { note ->
+                if (note.id == msg.note) note.copy(repetition =
+                    io.github.alexanderop.papier.feature.journal.rateQuote(note.repetition, today, msg.choice))
+                else note
+            })
+        }
+    }
     is Msg.Notes.Save -> {
         val text = clean(msg.text, MAX_TEXT)
         val book = model.book(msg.book)
@@ -126,7 +139,7 @@ internal fun notes(msg: Msg.Notes, model: Model, env: Env): Next = when (msg) {
         val position = msg.position?.coerceIn(0, MAX_LENGTH)
         when {
             book == null || text.isEmpty() || msg.note != null && old == null -> model.only()
-            old != null -> model.withBook(book.id) { it.copy(notes = it.notes.map { one -> if (one.id == old.id) one.copy(kind = msg.kind, text = text, position = position) else one }) }
+            old != null -> model.withBook(book.id) { it.copy(notes = it.notes.map { one -> if (one.id == old.id) one.copy(kind = msg.kind, text = text, position = position, repetition = one.repetition?.takeIf { one.kind == msg.kind && one.text == text }) else one }) }
                 .withNav { copy(sheet = null) }.only()
             else -> model.withBook(book.id) { it.copy(notes = it.notes + Note(env.newId(), msg.kind, text, position, env.now)) }
                 .withNav { copy(sheet = null) }.only(feel(Feel.TAP), say("${msg.kind.label} saved"))
