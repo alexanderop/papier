@@ -9,7 +9,7 @@ controls, with paper as the accent instead of lime. The covers bring the colour.
 | --- | --- |
 | Today | The open book, the goals, the week. Cards the reader chooses, resizes and orders. The gear opens Settings. |
 | Library | Every book as a cover. Search, shelves, collections and order. Add book. |
-| Journal | Quotes and notes, and the reading log day by day. |
+| Journal | Quotes and notes, Daily Review, and the reading log day by day. |
 | Stats | A year or all of them: books, pages, days, ratings, authors. Medals and sharing. |
 
 Quick actions, the round button between them, holds what a reader does with a book in the other hand: log, start a
@@ -58,3 +58,7 @@ the future is not offered. "Not sure" is an answer for a book read long ago.
 | Delete | At once, with Undo for eight seconds. Inside a sheet the button asks for a second tap. Undo is refused once the book has changed again. |
 | Replace everything | Restoring a backup asks first, and can be undone. |
 | Rate | Tap a star. Tap it again for the half, again for none. |
+
+### Daily Review
+
+The Today card (full, medium or simple) shows progress, or an invitation to save a quote; the Journal always has a Daily Review button. Open it for up to five due saved quotes a day, one at a time, with the original book and optional position. Again tomorrow schedules one day, Later three, Remembered at least seven and then doubles the interval up to 90 days. Feedback saves immediately with Undo, and Back or leaving the app retains the saved progress. Notes are not reviewed; edited quote text resets its review interval. The review requires no connection or account.

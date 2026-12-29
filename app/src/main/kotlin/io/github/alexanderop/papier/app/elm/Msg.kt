@@ -13,6 +13,7 @@ import io.github.alexanderop.papier.feature.find.LookupAnswer
 import io.github.alexanderop.papier.feature.find.PhotoLine
 import io.github.alexanderop.papier.feature.find.SearchAnswer
 import io.github.alexanderop.papier.feature.home.TodayCard
+import io.github.alexanderop.papier.feature.journal.ReviewChoice
 import io.github.alexanderop.papier.feature.library.BookDraft
 import io.github.alexanderop.papier.feature.library.LibraryView
 import io.github.alexanderop.papier.feature.reading.Goals
@@ -101,6 +102,7 @@ sealed interface Msg {
     sealed interface Notes : Msg {
         data class Save(val book: String, val note: String?, val kind: NoteKind, val text: String, val position: Int?) : Notes
         data class Delete(val book: String, val note: String) : Notes
+        data class Review(val book: String, val note: String, val day: String, val choice: ReviewChoice) : Notes
     }
 
     sealed interface Find : Msg {

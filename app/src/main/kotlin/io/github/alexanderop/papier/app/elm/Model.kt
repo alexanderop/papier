@@ -30,6 +30,7 @@ sealed interface Page {
     @Serializable data object Settings : Page
     @Serializable data object Cards : Page
     @Serializable data object Medals : Page
+    @Serializable data object DailyReview : Page
 }
 
 @Serializable

@@ -24,6 +24,7 @@ import io.github.alexanderop.papier.feature.home.CardKind
 import io.github.alexanderop.papier.feature.home.CardSize
 import io.github.alexanderop.papier.feature.home.rowsOf
 import io.github.alexanderop.papier.feature.journal.quoteOfTheDay
+import io.github.alexanderop.papier.feature.journal.dailyReview
 import io.github.alexanderop.papier.feature.library.LibraryView
 import io.github.alexanderop.papier.feature.reading.GoalUnit
 import io.github.alexanderop.papier.feature.reading.dailyProgress
@@ -96,6 +97,7 @@ private fun TodayCardView(kind: CardKind, size: CardSize, model: Model, dispatch
         CardKind.NEXT -> NextCard(size, model, dispatch)
         CardKind.RECENT -> RecentCard(size, model, dispatch)
         CardKind.QUOTE -> QuoteCard(size, model, dispatch)
+        CardKind.DAILY_REVIEW -> ReviewCard(size, model, dispatch)
     }
 }
 
@@ -303,5 +305,24 @@ private fun QuoteCard(size: CardSize, model: Model, dispatch: (Msg) -> Unit) {
         Text("“${one.note.text}”", fontFamily = FontFamily.Serif, maxLines = when (size) { CardSize.FULL -> 6; CardSize.MEDIUM -> 4; CardSize.SIMPLE -> 3 }, overflow = TextOverflow.Ellipsis,
             style = if (size == CardSize.FULL) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall)
         TileNote(one.book.title)
+    }
+}
+
+
+@Composable
+private fun ReviewCard(size: CardSize, model: Model, dispatch: (Msg) -> Unit) {
+    val review = dailyReview(model.state.books, model.today)
+    Tile("Daily Review", size, { dispatch(Msg.Nav.Open(Page.DailyReview)) }) {
+        TileValue(when {
+            review.quotes == 0 -> "No quotes yet"
+            review.remaining.isEmpty() -> "All done"
+            else -> "${review.done} of ${review.total}"
+        }, size == CardSize.SIMPLE)
+        if (review.total > 0) ProgressTrack(review.done.toFloat() / review.total, PapierColors.Primary, animate = false)
+        TileNote(when {
+            review.quotes == 0 -> "Save a passage to start"
+            review.remaining.isEmpty() -> "Come back tomorrow"
+            else -> "${review.remaining.size} left today"
+        })
     }
 }

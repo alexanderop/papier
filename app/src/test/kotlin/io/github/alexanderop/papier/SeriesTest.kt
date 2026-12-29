@@ -94,7 +94,7 @@ class SeriesTest {
         val old = java.io.File("../fixtures/reader.json").readText()
         assertTrue(old.contains(Regex(""""version"\s*:\s*1""")))
         val state = (loadState(old) as Loaded.Ok).state
-        assertEquals(2, state.version)
+        assertEquals(io.github.alexanderop.papier.app.state.STATE_VERSION, state.version)
         assertTrue(state.books.all { it.volume == null })
         assertTrue(state.books.any { it.readings.isNotEmpty() })
         assertEquals(Loaded.Ok(state), loadState(encodeState(state)))

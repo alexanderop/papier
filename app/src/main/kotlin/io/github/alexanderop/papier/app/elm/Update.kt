@@ -145,7 +145,7 @@ private fun exists(page: Page, model: Model): Boolean = when (page) {
     is Page.BookPage -> model.book(page.id) != null
     is Page.Edit -> page.id == null || model.book(page.id) != null
     Page.SessionPage -> model.state.session != null
-    Page.Add, Page.Pile, Page.Settings, Page.Cards, Page.Medals -> true
+    Page.Add, Page.Pile, Page.Settings, Page.Cards, Page.Medals, Page.DailyReview -> true
 }
 
 private fun exists(sheet: Sheet, model: Model): Boolean = when (sheet) {

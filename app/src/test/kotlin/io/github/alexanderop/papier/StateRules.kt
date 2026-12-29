@@ -27,6 +27,9 @@ fun assertRules(state: AppState) {
         rule("${book.id}'s length is sensible", book.edition.length?.let { it in 1..MAX_LENGTH } != false)
         rule("only the last reading of ${book.id} is open", book.readings.dropLast(1).all { it.outcome != null })
         rule("notes of ${book.id} have text", book.notes.all { it.text.isNotBlank() } && unique(book.notes.map { it.id }))
+        rule("only quotes have valid repetition intervals", book.notes.all { note ->
+            note.repetition == null || note.kind == NoteKind.QUOTE && note.repetition.valid()
+        })
         for (reading in book.readings) {
             rule("an open reading has no end", reading.outcome != null || reading.ended == null)
             rule("an ended reading is not paused", reading.outcome == null || !reading.paused)
