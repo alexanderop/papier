@@ -298,10 +298,11 @@ class FlowsScreenTest {
         screen.tap("Move This week up")
         screen.back()
         screen.gone("A quote")
-        assertEquals(7, persistedState().today.size)
+        assertEquals(io.github.alexanderop.papier.feature.home.DEFAULT_CARDS.filterNot { it.kind == io.github.alexanderop.papier.feature.home.CardKind.QUOTE }.size, persistedState().today.size)
+        assertTrue(persistedState().today.any { it.kind == io.github.alexanderop.papier.feature.home.CardKind.DAILY_REVIEW })
         screen.tap("Edit cards")
         screen.tap("Back to the standard cards")
-        assertEquals(8, persistedState().today.size)
+        assertEquals(io.github.alexanderop.papier.feature.home.DEFAULT_CARDS, persistedState().today)
     }
 
     @Test @Fixture("reader") fun `leaving a changed form asks, an unchanged one does not`() {

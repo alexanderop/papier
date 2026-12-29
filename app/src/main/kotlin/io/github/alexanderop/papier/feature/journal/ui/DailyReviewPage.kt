@@ -54,7 +54,7 @@ internal fun DailyReviewPage(model: Model, dispatch: (Msg) -> Unit) {
                     SecondaryButton("Again tomorrow", { rate(ReviewChoice.AGAIN) }, Modifier.fillMaxWidth())
                     SecondaryButton("Later · 3 days", { rate(ReviewChoice.LATER) }, Modifier.fillMaxWidth())
                     val interval = rateQuote(current.note.repetition, model.today, ReviewChoice.REMEMBERED).intervalDays
-                    PrimaryButton("Remembered · $interval days", { rate(ReviewChoice.REMEMBERED) }, Modifier.fillMaxWidth(), Icons.Check)
+                    PrimaryButton("Remembered · ${counted(interval, "day")}", { rate(ReviewChoice.REMEMBERED) }, Modifier.fillMaxWidth(), Icons.Check)
                 }
             }
         }
