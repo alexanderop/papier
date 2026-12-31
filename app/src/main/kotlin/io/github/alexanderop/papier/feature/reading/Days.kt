@@ -2,6 +2,8 @@ package io.github.alexanderop.papier.feature.reading
 
 import io.github.alexanderop.papier.core.Book
 import io.github.alexanderop.papier.core.Format
+import io.github.alexanderop.papier.core.Outcome
+import io.github.alexanderop.papier.core.parseDay
 import io.github.alexanderop.papier.core.counted
 import io.github.alexanderop.papier.core.durationText
 import io.github.alexanderop.papier.core.plusDays
@@ -13,14 +15,25 @@ data class DayRead(val pages: Int = 0, val seconds: Long = 0) {
     operator fun plus(other: DayRead) = DayRead(pages + other.pages, seconds + other.seconds)
 }
 
-/** Every day with an entry, also one that logged no new page: rereading a chapter is reading. */
+/**
+ * Days with entries, plus dated finished readings without entries: in the absence of a daily log, the reader's
+ * chosen finish day receives the known page count. No date means no day, and no timer means no duration.
+ * Detailed entries always take precedence; changing or clearing the finish date never creates a second log.
+ */
 fun readingDays(books: List<Book>): Map<String, DayRead> {
     val days = sortedMapOf<String, DayRead>()
-    for (book in books) for (reading in book.readings) for (step in steps(reading)) {
+    for (book in books) for (reading in book.readings) {
         val audio = book.edition.format == Format.AUDIO
-        // An audiobook entry without a timer: the minutes it moved on are the minutes listened.
-        val seconds = if (audio && step.entry.seconds == 0) step.read * 60L else step.entry.seconds.toLong()
-        days.merge(step.entry.day, DayRead(if (audio) 0 else step.read, seconds), DayRead::plus)
+        for (step in steps(reading)) {
+            // An audiobook entry without a timer: the minutes it moved on are the minutes listened.
+            val seconds = if (audio && step.entry.seconds == 0) step.read * 60L else step.entry.seconds.toLong()
+            days.merge(step.entry.day, DayRead(if (audio) 0 else step.read, seconds), DayRead::plus)
+        }
+        val ended = reading.ended
+        if (reading.outcome == Outcome.FINISHED && reading.entries.isEmpty() && ended != null && parseDay(ended) != null) {
+            val pages = if (audio) 0 else reading.length ?: book.edition.length ?: 0
+            days.merge(ended, DayRead(pages), DayRead::plus)
+        }
     }
     return days
 }

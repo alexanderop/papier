@@ -65,16 +65,16 @@ fun statsOf(books: List<Book>, year: Int?): Stats {
     val rated = done.mapNotNull { it.reading.rating }
     val bars = if (year != null) MONTHS.mapIndexed { index, name ->
         val prefix = "$year-${(index + 1).toString().padStart(2, '0')}"
-        Bar(name.take(1), name, done.count { it.reading.ended?.startsWith(prefix) == true }, days.filterKeys { it.startsWith(prefix) }.values.sumOf { it.pages } + done.filter { it.reading.ended?.startsWith(prefix) == true }.sumOf(::unlogged))
+        Bar(name.take(1), name, done.count { it.reading.ended?.startsWith(prefix) == true }, days.filterKeys { it.startsWith(prefix) }.values.sumOf { it.pages })
     } else (days.keys.mapNotNull(::yearOf) + done.mapNotNull { yearOf(it.reading.ended) }).distinct().sorted().takeLast(MAX_YEAR_BARS).map { one ->
-        Bar("'${(one % 100).toString().padStart(2, '0')}", "$one", done.count { yearOf(it.reading.ended) == one }, days.filterKeys { yearOf(it) == one }.values.sumOf { it.pages } + done.filter { yearOf(it.reading.ended) == one }.sumOf(::unlogged))
+        Bar("'${(one % 100).toString().padStart(2, '0')}", "$one", done.count { yearOf(it.reading.ended) == one }, days.filterKeys { yearOf(it) == one }.values.sumOf { it.pages })
     }
     fun ranked(names: List<String>, most: Int) =
         names.groupingBy { it }.eachCount().map { Named(it.key, it.value) }.sortedWith(compareByDescending<Named> { it.count }.thenBy { it.name }).take(most)
     return Stats(
         year = year,
         finished = done,
-        pages = days.values.sumOf { it.pages } + done.sumOf(::unlogged),
+        pages = days.values.sumOf { it.pages } + done.sumOf(::undatedPages),
         seconds = days.values.sumOf { it.seconds },
         activeDays = days.size,
         longestStreak = longestStreak(days.keys),
@@ -95,12 +95,9 @@ private const val MAX_YEAR_BARS = 12
 /** The length it had when it was read. */
 fun lengthOf(finished: Finished): Int? = finished.reading.length ?: finished.book.edition.length
 
-/**
- * The pages of a book finished without one entry: imported, or just not logged. They count for the year and for no day,
- * so a book ticked off in one tap is no streak and no record day.
- */
-fun unlogged(finished: Finished): Int =
-    if (finished.reading.entries.isNotEmpty() || finished.book.edition.format == Format.AUDIO) 0 else lengthOf(finished) ?: 0
+/** Pages without either an entry or a finish date count only in the all-time total. Dated completions are in readingDays. */
+fun undatedPages(finished: Finished): Int =
+    if (finished.reading.entries.isNotEmpty() || finished.reading.ended?.let(::parseDay) != null || finished.book.edition.format == Format.AUDIO) 0 else lengthOf(finished) ?: 0
 
 /** First to last day, both counted; null when one of them is not known. */
 fun daysTaken(reading: Reading): Int? {
