@@ -13,6 +13,7 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetool
 exec 9>"$(papier_dir)/check.lock" || exit 1
 python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' || exit 1
 before="$(papier_source_hash)" || exit 1
+python3 bin/test-smoke-launch.py || exit 1
 if ! ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain -q; then
   # Gradle only says that tests failed. Which ones, and with what, is in its result files.
   grep -h -A1 '<testcase' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null \

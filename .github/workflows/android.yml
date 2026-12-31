@@ -35,6 +35,8 @@ jobs:
           # Only trusted main builds populate the shared Gradle cache.
           cache-provider: basic
           cache-read-only: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
+      - name: Check smoke emulator launch configuration
+        run: python3 bin/test-smoke-launch.py
       - name: Unit tests, screen tests, lint and debug build
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain
       - name: Keep the reports
