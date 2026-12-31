@@ -81,12 +81,12 @@ class LibraryTest {
         assertEquals("read twice", 2, statsOf(books, null).finished.count { it.book.id == "stoner" })
     }
 
-    @Test fun `a book ticked off in one tap adds its pages to the year but no record day`() {
+    @Test fun `a book with a finish date adds its pages to that day and year`() {
         val book = aBook(length = 900).copy(readings = listOf(Reading("r", ended = TODAY, outcome = Outcome.FINISHED, length = 900)))
         val stats = statsOf(listOf(book), 2026)
         assertEquals(900, stats.pages)
-        assertEquals(0, stats.activeDays)
-        assertFalse(medals(listOf(book)).first { it.id == "sprint" }.earned)
+        assertEquals(1, stats.activeDays)
+        assertTrue(medals(listOf(book)).first { it.id == "sprint" }.earned)
         assertTrue(medals(listOf(book)).first { it.id == "brick" }.earned)
     }
 

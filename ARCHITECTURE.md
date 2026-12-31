@@ -46,7 +46,8 @@ facts are derived and never saved, so they cannot disagree with what they come f
 | Streaks, statistics, medals | The entries of all readings |
 
 An ended reading keeps the length its edition had, so another edition later does not rewrite the past. A book finished
-without one logged entry counts its pages for the year and for no day.
+without logged entries credits its known pages to the selected finish date; without that date it counts only in all-time totals.
+This fallback is derived, never saved as an entry, and never invents reading time. Detailed entries take precedence.
 
 A series is a group of ordinary books. Each optional `Volume` stores its group ID, name, physical volume number and
 ownership. Progress comes from finished readings, including earlier readings of a book being reread. The initial

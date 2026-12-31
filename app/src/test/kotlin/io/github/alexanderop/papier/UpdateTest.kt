@@ -108,10 +108,12 @@ class UpdateTest {
         assertEquals(Shelf.READING, done.act().book("b").shelf)
     }
 
-    @Test fun `finishing early logs the rest, but a book never logged gets no day of 300 pages`() {
+    @Test fun `finishing early logs the rest and a completion without entries credits the selected day`() {
         val logged = reading().log(200, YESTERDAY).send(Msg.Reading.Finish("b", TODAY, null, ""))
         assertEquals(listOf(200, 100), steps(logged.book("b").readings.single()).map { it.read })
-        assertTrue(reading().send(Msg.Reading.Finish("b", TODAY, null, "")).book("b").readings.single().entries.isEmpty())
+        val done = reading().send(Msg.Reading.Finish("b", TODAY, null, ""))
+        assertTrue(done.book("b").readings.single().entries.isEmpty())
+        assertEquals(300, done.model.readToday.pages)
     }
 
     @Test fun `yesterday can be logged today, tomorrow cannot`() {

@@ -116,7 +116,7 @@ private fun finish(msg: Msg.Reading.Finish, model: Model, env: Env, today: Strin
     val open = before.current ?: return model.only()
     val day = pastDay(msg.day, today) ?: return model.only()
     val length = before.edition.length
-    // Somebody who logs as they go has read the last pages too. Without any entry the whole book is no single day's reading.
+    // Somebody who logs as they go has read the last pages too. Without entries the completion date supplies the daily total in readingDays.
     val last = if (length != null && open.entries.isNotEmpty() && position(open) < length) listOf(Entry(env.newId(), day, env.now, length)) else emptyList()
     val after = before.withCurrent {
         it.copy(

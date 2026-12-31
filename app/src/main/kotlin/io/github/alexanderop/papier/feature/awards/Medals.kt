@@ -7,7 +7,7 @@ import io.github.alexanderop.papier.feature.reading.longestStreak
 import io.github.alexanderop.papier.feature.reading.readingDays
 import io.github.alexanderop.papier.feature.stats.finished
 import io.github.alexanderop.papier.feature.stats.lengthOf
-import io.github.alexanderop.papier.feature.stats.unlogged
+import io.github.alexanderop.papier.feature.stats.undatedPages
 
 /** A medal is read off the library each time, never saved: deleting a wrong entry takes back what it earned. */
 data class Medal(val id: String, val title: String, val how: String, val have: Int, val need: Int) {
@@ -19,7 +19,7 @@ fun medals(books: List<Book>): List<Medal> {
     val done = finished(books)
     val days = readingDays(books)
     val streak = longestStreak(days.keys)
-    val pages = days.values.sumOf { it.pages } + done.sumOf(::unlogged)
+    val pages = days.values.sumOf { it.pages } + done.sumOf(::undatedPages)
     val hours = (days.values.sumOf { it.seconds } / 3600).toInt()
     return listOf(
         Medal("first", "First chapter", "Finish your first book", done.size, 1),
