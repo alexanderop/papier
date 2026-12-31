@@ -33,15 +33,12 @@ trap cleanup EXIT
 trap 'exit 1' INT TERM
 "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
   --name "$PAPIER_AVD" --package "$image" --device pixel_8 <<<no
-# Build 120 lost the API 36 emulator to a host SIGSEGV with SwiftShader GLES.
-# Isolate that image on Mesa. Keep the verified API 37.2 graphics path.
+# SwiftShader GLES crashed the API 36 emulator. Papier build 14 also produced black app frames
+# on API 37.2 with "Failed to find ColorBuffer / invalid color buffer" in the emulator log.
+# Use the Mesa software Vulkan renderer for both Linux images; the signed journey is unchanged.
 graphics=(-gpu swiftshader)
 if [[ "$(uname -s)" == Linux ]]; then
-  if [[ "${PAPIER_IMAGE_API:-36}" == 36 ]]; then
-    graphics=(-gpu lavapipe)
-  else
-    graphics+=(-feature -Vulkan)
-  fi
+  graphics=(-gpu lavapipe)
 fi
 "$ANDROID_HOME/emulator/emulator" -avd "$PAPIER_AVD" -port 5558 -no-window -no-audio \
   -no-boot-anim -no-snapshot "${graphics[@]}" -memory 3072 > "$evidence/boot.log" 2>&1 &
