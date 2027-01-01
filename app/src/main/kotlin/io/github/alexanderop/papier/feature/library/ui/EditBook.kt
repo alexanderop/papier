@@ -48,9 +48,8 @@ internal fun EditPage(model: Model, page: Page.Edit, dispatch: (Msg) -> Unit) {
             val problem = problemOf(draft).takeIf { tried }
             TextInput(draft.title, { draft = draft.copy(title = it) }, "Title", words = true, error = problem.takeIf { draft.title.isBlank() })
             TextInput(draft.authors, { draft = draft.copy(authors = it) }, "Authors, separated by commas", words = true)
-            Text("Type", color = PapierColors.MutedForeground, style = MaterialTheme.typography.labelLarge)
-            ChoiceGroup(BookKind.entries, draft.kind ?: subjectKind(draft.subjects.split(',', ';')) ?: BookKind.BOOK,
-                { it.label }, { draft = draft.copy(kind = it) })
+            ChipChoice("Type", BookKind.entries, draft.kind ?: subjectKind(draft.subjects.split(',', ';')) ?: BookKind.BOOK,
+                { it.label }, { choice -> if (choice != null) draft = draft.copy(kind = choice) })
             if (book?.volume != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(draft.applyKindToSeries, { draft = draft.copy(applyKindToSeries = it) })

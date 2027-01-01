@@ -110,8 +110,8 @@ internal fun PreviewSheet(sheet: Sheet.Preview, dispatch: (Msg) -> Unit) {
                 book.edition.publisher?.let { TileNote(it) }
             }
         }
-        Text("Type", color = PapierColors.MutedForeground, style = MaterialTheme.typography.labelLarge)
-        ChoiceGroup(BookKind.entries, book.kind ?: subjectKind(book.subjects) ?: BookKind.BOOK, { it.label }, { selectedKind = it })
+        ChipChoice("Type", BookKind.entries, book.kind ?: subjectKind(book.subjects) ?: BookKind.BOOK,
+            { it.label }, { choice -> if (choice != null) selectedKind = choice })
         PrimaryButton("Want to read", { dispatch(Msg.Books.Add(book, Shelf.WANT)) }, Modifier.fillMaxWidth(), Icons.Bookmark)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton("Start reading", { dispatch(Msg.Books.Add(book, Shelf.READING)) }, Modifier.weight(1f), Icons.Book)

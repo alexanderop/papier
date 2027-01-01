@@ -1,5 +1,6 @@
 package io.github.alexanderop.papier.screens
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -280,6 +281,7 @@ class FlowsScreenTest {
         screen.tap("Write it down yourself")
         field("Title", "A Manga Volume")
         screen.tap("Manga")
+        screen.find("Manga").assertIsSelected()
         screen.tap("Pages")
         field("Pages", "200")
         screen.tap("Subjects, separated by commas")
@@ -312,8 +314,11 @@ class FlowsScreenTest {
         screen.tap("A Manga Volume")
         screen.tap("More options")
         screen.tap("Edit book")
+        screen.find("Manga").assertIsSelected()
         screen.tap("Book")
+        screen.find("Book").assertIsSelected()
         screen.tap("Save book")
+        screen.has("Read it again")
         assertEquals(saved.readings, persistedState().books.single().readings)
         assertEquals(io.github.alexanderop.papier.core.BookKind.BOOK, persistedState().books.single().kind)
         screen.back()
