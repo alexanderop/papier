@@ -22,6 +22,8 @@ import androidx.compose.ui.text.input.ImeAction
 import io.github.alexanderop.papier.feature.library.LibraryView
 import io.github.alexanderop.papier.feature.library.Sort
 import io.github.alexanderop.papier.feature.library.visible
+import io.github.alexanderop.papier.feature.library.librarySubjects
+import io.github.alexanderop.papier.feature.library.folded
 import io.github.alexanderop.papier.feature.reading.fraction
 import io.github.alexanderop.papier.feature.reading.position
 
@@ -31,6 +33,8 @@ internal fun LibraryScreen(model: Model, dispatch: (Msg) -> Unit) {
     val view = model.lenses.library
     fun show(next: LibraryView) = dispatch(Msg.Nav.ShowLibrary(next))
     val books = visible(model.state.books, view)
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    if (filtersOpen) LibraryFilters(model.state.books, view, ::show) { filtersOpen = false }
     LazyVerticalGrid(
         GridCells.Adaptive(if (largeText()) 140.dp else 104.dp), Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = ScreenInset, end = ScreenInset, bottom = ScreenBottom),
@@ -53,6 +57,15 @@ internal fun LibraryScreen(model: Model, dispatch: (Msg) -> Unit) {
                             FilterChip(view.shelf == shelf, { show(view.copy(shelf = shelf)) }, { Text("${shelf?.label ?: "All"} · $count") })
                         }
                     }
+                    val kinds = listOf<BookKind?>(null) + BookKind.entries
+                    ChipRow(selected = kinds.indexOf(view.kind), contentPadding = PaddingValues(0.dp)) {
+                        items(kinds.size) { index ->
+                            val kind = kinds[index]
+                            val count = model.state.books.count { kind == null || it.readingKind == kind }
+                            FilterChip(view.kind == kind, { show(view.copy(kind = kind)) },
+                                { Text(if (kind == null) "All types" else "${kind.plural} · $count") })
+                        }
+                    }
                     if (model.state.collections.isNotEmpty()) ChipRow(selected = model.state.collections.indexOfFirst { it.id == view.collection }.takeIf { it >= 0 }, contentPadding = PaddingValues(0.dp)) {
                         items(model.state.collections.size) { index ->
                             val one = model.state.collections[index]
@@ -61,7 +74,9 @@ internal fun LibraryScreen(model: Model, dispatch: (Msg) -> Unit) {
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(counted(books.size, "book"), Modifier.weight(1f), color = PapierColors.MutedForeground)
+                        Text(if (view.kind == BookKind.MANGA) counted(books.size, "manga volume") else if (view.kind == BookKind.COMIC) counted(books.size, "comic") else counted(books.size, "book"), Modifier.weight(1f), color = PapierColors.MutedForeground)
+                        val activeFilters = listOfNotNull(view.format, view.subject).size
+                        TextButton({ filtersOpen = true }) { Text(if (activeFilters == 0) "Filters" else "Filters ($activeFilters)") }
                         SortMenu(view.sort) { show(view.copy(sort = it)) }
                     }
                 }
@@ -78,16 +93,36 @@ internal fun LibraryScreen(model: Model, dispatch: (Msg) -> Unit) {
                 if (view.query.isNotBlank()) SecondaryButton("Search online", { dispatch(Msg.Find.Type(view.query)); dispatch(Msg.Nav.Open(Page.Add)); dispatch(Msg.Find.Submit) }, icon = Icons.Search)
             }
         }
-        val grouped = view.shelf == null && view.collection == null && view.query.isBlank()
-        val groups = if (grouped) books.filter { it.volume != null }.groupBy { it.volume?.group } else emptyMap()
-        val tiles = if (grouped)
-            books.distinctBy { it.volume?.group?.let { group -> "series:$group" } ?: "book:${it.id}" } else books
+        val grouped = view.shelf == null && view.collection == null && view.query.isBlank() && view.format == null && view.subject == null
+        // Keep a series together only if all of its volumes match the selected type.
+        val groups = if (grouped) books.filter { it.volume != null }.groupBy { it.volume?.group }
+            .filter { (group, shown) -> model.state.books.count { it.volume?.group == group } == shown.size } else emptyMap()
+        val tiles = books.distinctBy { book ->
+            book.volume?.group?.takeIf { it in groups }?.let { "series:$it" } ?: "book:${book.id}"
+        }
         items(tiles, key = { it.id }) { book ->
             val group = book.volume?.group
-            if (group != null && grouped) {
+            if (group != null && group in groups) {
                 SeriesTile(groups[group].orEmpty().sortedBy { it.volume?.number }) { dispatch(Msg.Nav.Open(Page.Series(group))) }
             } else CoverTile(book) { dispatch(Msg.Nav.Open(Page.BookPage(book.id))) }
         }
+    }
+}
+
+@Composable
+private fun LibraryFilters(books: List<Book>, view: LibraryView, show: (LibraryView) -> Unit, close: () -> Unit) {
+    var search by rememberSaveable { mutableStateOf("") }
+    val subjects = remember(books) { librarySubjects(books) }
+    AppSheet("Filters", close) {
+        ChipChoice("Format", Format.entries, view.format, { it.label }, { show(view.copy(format = it)) })
+        if (subjects.isNotEmpty()) {
+            if (subjects.size > 12) TextInput(search, { search = it }, "Find a genre or subject", leading = Icons.Search)
+            val matching = subjects.filter { folded(search) in folded(it) || (view.subject != null && folded(it) == folded(view.subject)) }
+            ChipChoice("Genre / subject", matching, matching.firstOrNull { view.subject != null && folded(it) == folded(view.subject) }, { it }, { show(view.copy(subject = it)) })
+            if (matching.isEmpty()) TileNote("No matching subjects")
+        }
+        SecondaryButton("Clear filters", { show(view.copy(format = null, subject = null)); search = "" }, Modifier.fillMaxWidth())
+        PrimaryButton("Done", close, Modifier.fillMaxWidth())
     }
 }
 

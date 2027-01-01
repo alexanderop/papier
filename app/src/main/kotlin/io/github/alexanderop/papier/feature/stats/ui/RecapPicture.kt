@@ -15,6 +15,7 @@ import io.github.alexanderop.papier.core.author
 import io.github.alexanderop.papier.core.coverKey
 import io.github.alexanderop.papier.core.durationText
 import io.github.alexanderop.papier.core.grouped
+import io.github.alexanderop.papier.core.counted
 import io.github.alexanderop.papier.feature.stats.Stats
 import io.github.alexanderop.papier.feature.stats.favourites
 import java.io.File
@@ -44,7 +45,7 @@ fun recapPicture(context: Context, stats: Stats, accent: Accent): Bitmap {
     text("PAPIER", PAD, 106f, 30f, loud, bold = true)
     text(stats.year?.let { "My $it in books" } ?: "My reading so far", PAD, 212f, 78f, ink, bold = true, serif = true)
     val figures = listOf(
-        "${stats.finished.size}" to if (stats.finished.size == 1) "book" else "books",
+        "${stats.booksFinished}" to if (stats.booksFinished == 1) "book" else "books",
         grouped(stats.pages) to if (stats.pages == 1) "page" else "pages",
         if (stats.seconds >= 3600) durationText(stats.seconds / 3600 * 3600) to "with a book" else "${stats.longestStreak}" to if (stats.longestStreak == 1) "day streak" else "days streak",
     )
@@ -54,6 +55,10 @@ fun recapPicture(context: Context, stats: Stats, accent: Accent): Bitmap {
         text(label, x, 386f, 32f, dim)
     }
     var y = 480f
+    if (stats.mangaFinished > 0 || stats.comicsFinished > 0) {
+        text("${counted(stats.mangaFinished, "manga volume")} · ${counted(stats.comicsFinished, "comic")}", PAD, 448f, 30f, dim)
+        y += 42f
+    }
     val best = favourites(stats).take(3)
     if (best.isNotEmpty()) {
         text("FAVOURITES", PAD, y, 26f, dim, bold = true)

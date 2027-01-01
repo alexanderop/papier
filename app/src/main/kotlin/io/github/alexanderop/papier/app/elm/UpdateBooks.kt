@@ -7,6 +7,7 @@ import io.github.alexanderop.papier.core.Note
 import io.github.alexanderop.papier.core.Outcome
 import io.github.alexanderop.papier.core.Reading
 import io.github.alexanderop.papier.core.Shelf
+import io.github.alexanderop.papier.core.readingKind
 import io.github.alexanderop.papier.core.clean
 import io.github.alexanderop.papier.core.dayOf
 import io.github.alexanderop.papier.feature.find.Candidate
@@ -26,6 +27,7 @@ internal fun bookOf(candidate: Candidate, shelf: Shelf, env: Env): Book = Book(
     work = candidate.work,
     firstPublished = candidate.firstPublished,
     added = env.now,
+    kind = candidate.kind,
     readings = when (shelf) {
         Shelf.READING -> listOf(Reading(env.newId(), started = dayOf(env.now, env.zone)))
         Shelf.FINISHED -> listOf(Reading(env.newId(), outcome = Outcome.FINISHED, length = candidate.edition.length))
@@ -57,7 +59,19 @@ internal fun books(msg: Msg.Books, model: Model, env: Env): Next = when (msg) {
         val old = model.book(msg.id)
         when {
             problemOf(msg.draft) != null || msg.id != null && old == null -> model.only()
-            old != null -> model.withBook(old.id) { edited(it, msg.draft) }.withNav { copy(pages = pages.filterNot { it is Page.Edit }) }.only()
+            old != null -> {
+                val book = edited(old, msg.draft)
+                val group = old.volume?.group
+                model.withState {
+                    copy(books = books.map {
+                        when {
+                            it.id == old.id -> book
+                            msg.draft.applyKindToSeries && group != null && it.volume?.group == group -> it.copy(kind = book.readingKind)
+                            else -> it
+                        }
+                    })
+                }.withNav { copy(pages = pages.filterNot { it is Page.Edit }) }.only()
+            }
             else -> {
                 val book = edited(Book(env.newId(), "", added = env.now), msg.draft)
                 model.withState { copy(books = books + book) }.withNav { copy(pages = pages.filterNot { it is Page.Edit } + Page.BookPage(book.id)) }

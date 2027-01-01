@@ -2,6 +2,7 @@ package io.github.alexanderop.papier.app.state
 
 import io.github.alexanderop.papier.core.Accent
 import io.github.alexanderop.papier.core.Book
+import io.github.alexanderop.papier.core.subjectKind
 import io.github.alexanderop.papier.core.Collection
 import io.github.alexanderop.papier.core.MAX_VOLUMES
 import io.github.alexanderop.papier.core.MAX_LENGTH
@@ -31,7 +32,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Raise it with a change an older app cannot read, and add the step from the version before to [MIGRATIONS]. */
-const val STATE_VERSION = 3
+const val STATE_VERSION = 4
 
 @Serializable
 data class Settings(val accent: Accent = Accent.PAPER, val haptics: Boolean = true)
@@ -73,6 +74,8 @@ private val MIGRATIONS: Map<Int, (JsonObject) -> JsonObject> = mapOf(
     1 to { old -> JsonObject(old + ("version" to JsonPrimitive(2))) },
     // Version 2 notes have no repetition history, so every quote starts unreviewed.
     2 to { old -> JsonObject(old + ("version" to JsonPrimitive(3))) },
+    // Version 3 books have no category override. Subjects provide the initial classification.
+    3 to { old -> JsonObject(old + ("version" to JsonPrimitive(4))) },
 )
 
 fun loadState(text: String): Loaded {
@@ -82,7 +85,18 @@ fun loadState(text: String): Loaded {
     if (version > STATE_VERSION) return Loaded.TooNew(version)
     for (from in version until STATE_VERSION) json = MIGRATIONS[from]?.invoke(json) ?: return Loaded.Broken("no way from version $from")
     return runCatching { StateJson.decodeFromJsonElement(AppState.serializer(), json) }
-        .fold({ Loaded.Ok(repaired(it)) }, { Loaded.Broken(it.message.orEmpty()) })
+        .fold({ Loaded.Ok(repaired(if (version < 4) classifyLegacySeries(it) else it)) }, { Loaded.Broken(it.message.orEmpty()) })
+}
+
+/** Old series may have catalogue tags on only some volumes. Fill an unclassified slot only
+ * when all available evidence in its recorded series agrees. Ordinary numbered novels are not manga. */
+private fun classifyLegacySeries(state: AppState): AppState {
+    val kinds = state.books.filter { it.volume != null }.groupBy { it.volume?.group }
+        .mapValues { (_, volumes) -> volumes.mapNotNull { it.kind ?: subjectKind(it.subjects) }.distinct().singleOrNull() }
+    return state.copy(books = state.books.map { book ->
+        if (book.kind != null || subjectKind(book.subjects) != null || book.volume == null) book
+        else book.copy(kind = kinds[book.volume.group])
+    })
 }
 
 /**

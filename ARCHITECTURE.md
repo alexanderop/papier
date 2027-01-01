@@ -49,6 +49,8 @@ An ended reading keeps the length its edition had, so another edition later does
 without logged entries credits its known pages to the selected finish date; without that date it counts only in all-time totals.
 This fallback is derived, never saved as an entry, and never invents reading time. Detailed entries take precedence.
 
+Book kind (Book, Manga or Comic) is independent from edition format. The optional saved kind overrides catalogue subjects; an unclassified book stays a Book. Open Library uses explicit subject classifications before cleanup, DNB uses comic classification and Japanese original language. A series can be recategorized together. Annual goals, their adaptive plan and goal bookshelf use only ordinary books; manga and comics have separate completion counts. Daily pages, time, streak and reading medals remain shared.
+
 A series is a group of ordinary books. Each optional `Volume` stores its group ID, name, physical volume number and
 ownership. Progress comes from finished readings, including earlier readings of a book being reread. The initial
 lookup follows a German catalogue parent or searches Open Library for numbered English titles. Discovery is limited

@@ -11,6 +11,24 @@ enum class Format(val label: String, val unit: String) {
     @SerialName("audio") AUDIO("Audiobook", "minute"),
 }
 
+/** What is being read, independent of the edition's physical or digital format. */
+@Serializable
+enum class BookKind(val label: String, val plural: String) {
+    @SerialName("book") BOOK("Book", "Books"),
+    @SerialName("manga") MANGA("Manga", "Manga"),
+    @SerialName("comic") COMIC("Comic", "Comics"),
+}
+
+/** Explicit categories in catalogue subjects, never a guess from title, author or series number. */
+fun subjectKind(subjects: List<String>): BookKind? {
+    val tags = subjects.flatMap { it.lowercase().split(',', '/', ';') }.map { it.trim().trimEnd('.') }.toSet()
+    return when {
+        "manga" in tags -> BookKind.MANGA
+        tags.any { it in setOf("comic", "comics", "comic books", "graphic novel", "graphic novels", "comics & graphic novels", "comics and graphic novels") } -> BookKind.COMIC
+        else -> null
+    }
+}
+
 /** The copy in the reader's hands. The same book in another binding has another ISBN, length and cover. */
 @Serializable
 data class Edition(
@@ -108,7 +126,13 @@ data class Book(
     val readings: List<Reading> = emptyList(),
     val notes: List<Note> = emptyList(),
     val volume: Volume? = null,
+    /** Explicit choice or reliable catalogue metadata. Null falls back to subjects, then ordinary book. */
+    val kind: BookKind? = null,
 )
+
+/** The category used for filters and reading goals. A reader's correction wins over catalogue tags. */
+val Book.readingKind: BookKind get() = kind ?: subjectKind(subjects) ?: BookKind.BOOK
+val Book.countsForYearGoal: Boolean get() = readingKind == BookKind.BOOK
 
 /** A shelf the reader named. */
 @Serializable

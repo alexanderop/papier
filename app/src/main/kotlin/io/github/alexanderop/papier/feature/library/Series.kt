@@ -27,7 +27,7 @@ fun omnibusBooks(isbn: String?): List<Book> {
     return omnibuses.mapIndexed { index, (isbn, pages) ->
         Book("", "Homunculus (Omnibus) Vol. ${index * 2 + 1}-${index * 2 + 2}", listOf("Hideo Yamamoto"),
             Edition(isbn = isbn, length = pages, publisher = "Seven Seas Entertainment, LLC", language = "eng",
-                cover = "https://images.penguinrandomhouse.com/cover/700jpg/$isbn"))
+                cover = "https://images.penguinrandomhouse.com/cover/700jpg/$isbn"), kind = BookKind.MANGA)
     }
 }
 

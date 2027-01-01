@@ -228,7 +228,7 @@ private fun WeekCard(size: CardSize, model: Model, dispatch: (Msg) -> Unit) {
             }
             TileNote(plan.mission)
             if (size == CardSize.FULL && !plan.yearReached) {
-                TileNote("Based on ${plan.amount(plan.typicalBook)} per book${if (plan.estimated) " (estimate)" else " from your recent books"}")
+                TileNote("Book goal only · Based on ${plan.amount(plan.typicalBook)} per book${if (plan.estimated) " (estimate)" else " from your recent books"}")
                 TileNote("Recent pace: ${plan.amount(plan.recentWeek)} per week · Make up missed days any time this week")
             }
         }
@@ -238,14 +238,18 @@ private fun WeekCard(size: CardSize, model: Model, dispatch: (Msg) -> Unit) {
 @Composable
 private fun YearCard(size: CardSize, model: Model, dispatch: (Msg) -> Unit) {
     val year = yearProgress(model.state.books, model.state.goals.yearly, model.today)
+    val counts = remember(model.state.books, model.today) {
+        finished(model.state.books).filter { it.reading.ended?.take(4) == model.today.take(4) }
+    }
     val third = size == CardSize.SIMPLE
     Tile("${model.today.take(4)} goal", size, { dispatch(Msg.Nav.Select(Tab.STATS)) }) {
-        if (year == null) { TileValue(counted(finished(model.state.books).count { it.reading.ended?.take(4) == model.today.take(4) }, "book"), third); TileNote("finished this year") }
+        if (year == null) { TileValue(counted(counts.count { it.book.countsForYearGoal }, "book"), third); TileNote("finished this year") }
         else {
             TileValue("${year.done} of ${year.goal}", third)
             if (!third) ProgressTrack(year.fraction, PapierColors.Primary)
             TileNote(if (third) "books" else year.text)
         }
+        TileNote("${counts.count { it.book.readingKind == BookKind.MANGA }} manga · ${counted(counts.count { it.book.readingKind == BookKind.COMIC }, "comic")}")
     }
 }
 

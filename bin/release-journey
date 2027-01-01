@@ -62,6 +62,14 @@ shot 06-today
 
 tap "Library"
 wait "All · .*"
+tap "Manga · 0"
+wait "No book here"
+reach "Show all books"
+tap "Show all books"
+wait "Smoke Test"
+tap "Filters"
+wait "Format"
+tap "Done"
 shot 07-library
 tap "Journal"
 wait "Lines worth keeping"

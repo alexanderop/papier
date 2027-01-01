@@ -83,6 +83,7 @@ private fun Hero(book: Book, model: Model, dispatch: (Msg) -> Unit) {
             if (book.author.isNotEmpty()) Text(book.author, color = PapierColors.MutedForeground, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 PillBadge(book.shelf.label)
+                if (book.readingKind != BookKind.BOOK) PillBadge(book.readingKind.label)
                 book.rating?.let { Stars(it) }
                 for (id in book.collections) model.state.collections.firstOrNull { it.id == id }?.let { Text(it.name, color = PapierColors.MutedForeground, style = MaterialTheme.typography.bodyMedium) }
             }

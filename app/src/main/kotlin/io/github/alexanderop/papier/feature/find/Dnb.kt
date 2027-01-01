@@ -1,5 +1,7 @@
 package io.github.alexanderop.papier.feature.find
 
+import io.github.alexanderop.papier.core.BookKind
+import io.github.alexanderop.papier.core.subjectKind
 import io.github.alexanderop.papier.core.Edition
 import io.github.alexanderop.papier.core.MAX_TITLE
 import io.github.alexanderop.papier.core.clean
@@ -56,9 +58,18 @@ private fun marcBook(fields: List<Field>, isbn: String): LookupAnswer {
     val authors = fields.filter { it.tag == "100" || it.tag == "700" && ("4" to "aut") in it.parts }
         .mapNotNull { it.first("a") }.map(::name).distinct()
         .ifEmpty { mangaCredits(heading.first("c")) }
+    val genre = subjectKind(fields.filter { it.tag == "655" }.mapNotNull { it.first("a") })
+    val graphic = genre == BookKind.COMIC || fields.any { it.tag == "082" && it.first("a") == "741.5" }
+    val japanese = fields.any { it.tag == "041" && (it.first("h") == "jpn" || it.first("a") == "jpn") }
+    val kind = when {
+        genre == BookKind.MANGA || graphic && japanese -> BookKind.MANGA
+        graphic -> BookKind.COMIC
+        else -> null
+    }
     return LookupAnswer.Found(
         Candidate(
             title = bookTitle,
+            kind = kind,
             authors = authors,
             edition = Edition(
                 isbn = isbn,

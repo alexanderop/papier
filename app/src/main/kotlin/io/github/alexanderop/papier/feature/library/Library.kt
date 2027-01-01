@@ -1,6 +1,9 @@
 package io.github.alexanderop.papier.feature.library
 
 import io.github.alexanderop.papier.core.Book
+import io.github.alexanderop.papier.core.BookKind
+import io.github.alexanderop.papier.core.Format
+import io.github.alexanderop.papier.core.readingKind
 import io.github.alexanderop.papier.core.Collection
 import io.github.alexanderop.papier.core.Edition
 import io.github.alexanderop.papier.core.MAX_COLLECTION_NAME
@@ -35,7 +38,14 @@ data class LibraryView(
     val shelf: Shelf? = null,
     val collection: String? = null,
     val sort: Sort = Sort.RECENT,
+    val kind: BookKind? = null,
+    val format: Format? = null,
+    val subject: String? = null,
 )
+
+/** Case and accent insensitive, but exact tags: "fiction" does not match "nonfiction". */
+fun librarySubjects(books: List<Book>): List<String> =
+    books.flatMap { it.subjects }.filter { it.isNotBlank() }.distinctBy(::folded).sortedBy(::folded)
 
 /** Lower case without accents, so "wusten" finds "Wüstenplanet". */
 fun folded(text: String): String =
@@ -65,7 +75,12 @@ fun authorKey(book: Book): String = folded(book.authors.firstOrNull()?.trim()?.s
 
 fun visible(books: List<Book>, view: LibraryView): List<Book> {
     val shown = books.filter { book ->
-        (view.shelf == null || book.shelf == view.shelf) && (view.collection == null || view.collection in book.collections) && matches(book, view.query)
+        (view.shelf == null || book.shelf == view.shelf) &&
+            (view.collection == null || view.collection in book.collections) &&
+            (view.kind == null || book.readingKind == view.kind) &&
+            (view.format == null || book.edition.format == view.format) &&
+            (view.subject == null || book.subjects.any { folded(it) == folded(view.subject) }) &&
+            matches(book, view.query)
     }
     return when (view.sort) {
         Sort.RECENT -> shown.sortedWith(compareByDescending<Book> { lastTouched(it) }.thenByDescending { it.added })
@@ -99,6 +114,8 @@ data class BookDraft(
     val isbn: String = "",
     val subjects: String = "",
     val description: String = "",
+    val kind: BookKind? = null,
+    val applyKindToSeries: Boolean = false,
 )
 
 fun draftOf(book: Book) = BookDraft(
@@ -108,6 +125,7 @@ fun draftOf(book: Book) = BookDraft(
     isbn = book.edition.isbn.orEmpty(),
     subjects = book.subjects.joinToString(", "),
     description = book.description.orEmpty(),
+    kind = book.kind,
 )
 
 /** Why a draft cannot be saved, or null. */
@@ -124,6 +142,7 @@ fun edited(book: Book, draft: BookDraft): Book {
     if (problemOf(draft) != null) return book
     val before = draftOf(book)
     return book.copy(
+        kind = draft.kind,
         title = if (draft.title == before.title) book.title else clean(draft.title, MAX_TITLE),
         authors = if (draft.authors == before.authors) book.authors else listed(draft.authors),
         edition = draft.edition.copy(
