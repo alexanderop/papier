@@ -96,6 +96,27 @@ class BookKindTest {
         assertEquals(Loaded.Ok(state), loadState(encodeState(state)))
     }
 
+    @Test fun `structured Open Library manga labels count as manga not books without losing pages`() {
+        // Explicit form labels occur on Hunter x Hunter Volume 6 (OL8490520M).
+        // Minimal search response for each label, not a title-based classifier.
+        val date = "2027-01-05"
+        val now = java.time.ZonedDateTime.of(2027, 1, 5, 10, 0, 0, 0, BERLIN).toInstant().toEpochMilli()
+        for (tag in listOf("form:manga", "form:manga volume")) {
+            val raw = """{"docs":[{"title":"Hunter × Hunter Volume 6","subject":["$tag"]}]}"""
+            val candidate = (searchAnswer(200, raw) as SearchAnswer.Found).books.single()
+            assertEquals(BookKind.MANGA, candidate.kind)
+            val added = stepOf().send(Msg.Books.Add(candidate.copy(edition = Edition(length = 200)), Shelf.FINISHED), now = now)
+            val book = added.state.books.single()
+            val dated = added.send(Msg.Reading.Edit(book.id, book.readings.single().id, null, date, null, ""), now = now)
+            assertEquals(BookKind.MANGA, dated.state.books.single().readingKind)
+            assertEquals(1, visible(dated.state.books, LibraryView(kind = BookKind.MANGA)).size)
+            assertEquals(0, yearProgress(dated.state.books, 50, date)?.done)
+            assertEquals(1, statsOf(dated.state.books, 2027).mangaFinished)
+            assertEquals(200, readingDays(dated.state.books)[date]?.pages)
+        }
+        assertNull(subjectKind(listOf("Manga history", "form:manga history")))
+    }
+
     @Test fun `catalogue kind comes from explicit graphic classification before subject cleanup`() {
         val monster = (searchAnswer(200, answer("isbn/9783551737151"), "9783551737151") as SearchAnswer.Found).books.single()
         assertEquals(BookKind.MANGA, monster.kind)

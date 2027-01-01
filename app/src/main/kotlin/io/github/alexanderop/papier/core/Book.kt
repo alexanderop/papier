@@ -23,7 +23,7 @@ enum class BookKind(val label: String, val plural: String) {
 fun subjectKind(subjects: List<String>): BookKind? {
     val tags = subjects.flatMap { it.lowercase().split(',', '/', ';') }.map { it.trim().trimEnd('.') }.toSet()
     return when {
-        "manga" in tags -> BookKind.MANGA
+        tags.any { it in setOf("manga", "form:manga", "form:manga volume") } -> BookKind.MANGA
         tags.any { it in setOf("comic", "comics", "comic books", "graphic novel", "graphic novels", "comics & graphic novels", "comics and graphic novels") } -> BookKind.COMIC
         else -> null
     }
