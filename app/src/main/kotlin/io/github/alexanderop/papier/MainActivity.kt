@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -228,6 +229,13 @@ private fun Content(model: Model, dispatch: (Msg) -> Unit) {
     val scale = LocalDensity.current.fontScale
     val rail = page == null && size.width >= 840.dp && size.height >= (480 * scale).dp
     val stacked = size.width < (380 * scale).dp
+    val density = LocalDensity.current
+    var snackbarHeight by remember { mutableStateOf(0) }
+    val snackbar = Papier.snackbars.host
+    // An Undo from the previous page must not cover an editor's last action.
+    // The host can wrap at large font sizes; reserve its actual height, not a fixed snackbar height.
+    val editClearance = if (page is Page.Edit && snackbar.currentSnackbarData != null)
+        maxOf(72.dp, with(density) { snackbarHeight.toDp() }) else 0.dp
     Row(Modifier.fillMaxSize()) {
         if (rail) NavigationRail(containerColor = PapierColors.Card) {
             QuickActions(model, dispatch)
@@ -235,10 +243,13 @@ private fun Content(model: Model, dispatch: (Msg) -> Unit) {
         }
         Scaffold(
             containerColor = PapierColors.Background,
-            snackbarHost = { SnackbarHost(Papier.snackbars.host, if (page != null || rail) Modifier.navigationBarsPadding() else Modifier) },
+            snackbarHost = {
+                val inset = if (page != null || rail) Modifier.navigationBarsPadding() else Modifier
+                SnackbarHost(snackbar, Modifier.onSizeChanged { snackbarHeight = it.height }.then(inset))
+            },
             bottomBar = { if (page == null && !rail) DestinationBar(model, stacked, dispatch) },
         ) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding)) {
+            Box(Modifier.fillMaxSize().padding(padding).padding(bottom = editClearance)) {
                 // Each tab and page keeps its scroll position while another one covers it.
                 if (page == null) screens.SaveableStateProvider(model.nav.tab.name) { TabContent(model.nav.tab, model, dispatch) }
                 else screens.SaveableStateProvider("${model.nav.pages.size}-$page") { PageContent(page, model, "${BuildConfig.VERSION_NAME} (${BuildConfig.COMMIT})", dispatch) }

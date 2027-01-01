@@ -317,6 +317,8 @@ class FlowsScreenTest {
         screen.find("Manga").assertIsSelected()
         screen.tap("Book")
         screen.find("Book").assertIsSelected()
+        // The finish Undo is still visible; saving must be possible immediately.
+        screen.has("Finished “A Manga Volume”")
         screen.tap("Save book")
         screen.has("Read it again")
         assertEquals(saved.readings, persistedState().books.single().readings)
