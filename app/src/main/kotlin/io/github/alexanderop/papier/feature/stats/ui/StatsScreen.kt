@@ -73,7 +73,8 @@ internal fun StatsScreen(model: Model, dispatch: (Msg) -> Unit, medals: @Composa
             item(key = "shelf-header") {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SectionTitle("$year bookshelf")
-                    Text(if (goal == null) "${counted(stats.finished.size, "book")} finished" else "${stats.finished.size} of ${counted(goal, "book")}", color = PapierColors.MutedForeground)
+                    Text(if (goal == null) "${counted(stats.booksFinished, "book")} finished" else "${stats.booksFinished} of ${counted(goal, "book")}", color = PapierColors.MutedForeground)
+                    TileNote("${counted(stats.mangaFinished, "manga volume")} · ${counted(stats.comicsFinished, "comic")} finished separately")
                     if (year == nextYear) TileNote("Plan ahead · Uses your yearly goal in Settings")
                     if (goal == null && (year == currentYear || year == nextYear)) SecondaryButton("Set yearly goal", { dispatch(Msg.Nav.Open(Page.Settings)) })
                 }
@@ -92,6 +93,16 @@ internal fun StatsScreen(model: Model, dispatch: (Msg) -> Unit, medals: @Composa
         item(key = "bars") {
             Panel(if (year == null) "Books by year" else "Books by month") {
                 Bars(stats.bars.map { BarData(it.label, it.books, "${it.name}: ${counted(it.books, "book")}, ${counted(it.pages, "page")}") }, 96.dp)
+            }
+        }
+        if (stats.mangaFinished > 0) item(key = "manga-bars") {
+            Panel(if (year == null) "Manga by year" else "Manga by month") {
+                Bars(stats.bars.map { BarData(it.label, it.manga, "${it.name}: ${counted(it.manga, "manga volume")}") }, 72.dp)
+            }
+        }
+        if (stats.comicsFinished > 0) item(key = "comic-bars") {
+            Panel(if (year == null) "Comics by year" else "Comics by month") {
+                Bars(stats.bars.map { BarData(it.label, it.comics, "${it.name}: ${counted(it.comics, "comic")}") }, 72.dp)
             }
         }
         if (year != null) item(key = "days") { Panel("Days with a book") { Calendar(model, year); TileNote("${counted(stats.activeDays, "day")} read, longest streak ${counted(stats.longestStreak, "day")}") } }
@@ -131,7 +142,8 @@ private fun Panel(title: String, content: @Composable ColumnScope.() -> Unit) = 
 private fun Total(stats: Stats, model: Model) {
     HeroCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("${counted(stats.finished.size, "book")} finished", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+            Text("${counted(stats.booksFinished, "book")} finished", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+            TileNote("${counted(stats.mangaFinished, "manga volume")} · ${counted(stats.comicsFinished, "comic")} finished")
             val goal = if (stats.year?.toString() == model.today.take(4)) yearProgress(model.state.books, model.state.goals.yearly, model.today) else null
             if (goal != null) { ProgressTrack(goal.fraction, PapierColors.Primary, height = 8.dp); Text("${goal.done} of ${goal.goal} · ${goal.text}", color = PapierColors.MutedForeground) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

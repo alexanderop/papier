@@ -35,7 +35,7 @@ class WalkTest {
         val day = listOf(TODAY, model.today, YESTERDAY, plusDays(model.today, -nextLong(400)), plusDays(model.today, 1), "nonsense").random(this)
         val page = listOf(0, nextInt(400), nextInt(400), book.edition.length ?: 9, -3, Int.MAX_VALUE).random(this)
         val isbn = isbns.random(this)
-        val candidate = Candidate("Book ${nextInt(9)}", listOf("Author ${nextInt(3)}"), Edition(isbn = isbn13(isbn).takeIf { nextBoolean() }, length = nextInt(1, 900).takeIf { nextBoolean() }, rough = nextBoolean(), cover = coverById(nextInt(1, 5))), work = "/works/OL${nextInt(3)}W")
+        val candidate = Candidate("Book ${nextInt(9)}", listOf("Author ${nextInt(3)}"), Edition(isbn = isbn13(isbn).takeIf { nextBoolean() }, length = nextInt(1, 900).takeIf { nextBoolean() }, rough = nextBoolean(), cover = coverById(nextInt(1, 5))), work = "/works/OL${nextInt(3)}W", kind = listOf(null, *BookKind.entries.toTypedArray()).random(this))
         val shelf = Shelf.entries.random(this)
         val text = listOf("", "  ", "Words", "x".repeat(50)).random(this)
         val snack = step.snackbar?.onAction
@@ -57,9 +57,9 @@ class WalkTest {
             9, 10 -> Msg.Nav.Show(listOf(Sheet.Log(id), Sheet.Log(id, entry), Sheet.Finish(id), Sheet.EditReading(id, reading.id), Sheet.WriteNote(id), Sheet.WriteNote(null), Sheet.WriteNote(id, note), Sheet.Isbn(), Sheet.Preview(candidate), Sheet.Collections(id), Sheet.Cover(id)).random(this))
             11 -> Msg.Nav.CloseSheet
             12 -> Msg.Nav.Restore(Nav(Tab.LIBRARY, listOf(Page.BookPage(id)), Sheet.Log(id)), Lenses())
-            13 -> Msg.Nav.ShowLibrary(LibraryView(text, shelf, "id${nextInt(50)}", Sort.entries.random(this))); 14 -> Msg.Nav.ShowJournal(nextBoolean(), text); 15 -> Msg.Nav.ShowYear(listOf(null, 2026).random(this))
+            13 -> Msg.Nav.ShowLibrary(LibraryView(text, shelf, "id${nextInt(50)}", Sort.entries.random(this), kind = listOf(null, *BookKind.entries.toTypedArray()).random(this), format = listOf(null, *Format.entries.toTypedArray()).random(this), subject = text.takeIf { nextBoolean() })); 14 -> Msg.Nav.ShowJournal(nextBoolean(), text); 15 -> Msg.Nav.ShowYear(listOf(null, 2026).random(this))
             16, 17, 18, 19 -> Msg.Books.Add(candidate, listOf(Shelf.WANT, Shelf.READING, Shelf.FINISHED).random(this))
-            20 -> Msg.Books.Save(listOf(null, id).random(this), BookDraft(text, text, Edition(length = nextInt(-5, 99_999)), if (nextBoolean()) isbn else ""))
+            20 -> Msg.Books.Save(listOf(null, id).random(this), BookDraft(text, text, Edition(length = nextInt(-5, 99_999)), if (nextBoolean()) isbn else "", kind = listOf(null, *BookKind.entries.toTypedArray()).random(this), applyKindToSeries = nextBoolean()))
             21 -> Msg.Books.Delete(id); 22 -> Msg.Books.PutBack(book, nextInt(-1, 9)); 23 -> Msg.Books.Revert(book.copy(title = "Old"), book)
             24 -> Msg.Books.PickCover(id, listOf(null, coverById(3)).random(this)); 25 -> Msg.Books.CoversFound(book.work.orEmpty(), listOf(coverById(9)))
             26 -> Msg.Books.ToggleCollection(id, any(model.state.collections.map { it.id }, "gone")); 27 -> Msg.Books.AddCollection(id, text + nextInt(4)); 28 -> Msg.Books.DeleteCollection(any(model.state.collections.map { it.id }, "gone"))

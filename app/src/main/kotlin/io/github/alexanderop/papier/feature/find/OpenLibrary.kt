@@ -76,6 +76,7 @@ private fun candidate(doc: JsonObject, scannedIsbn: String?): Candidate? {
             },
         ),
         subjects = cleanSubjects(doc.texts("subject")),
+        kind = io.github.alexanderop.papier.core.subjectKind(doc.texts("subject")),
         work = doc.text("key"),
         firstPublished = doc.number("first_publish_year"),
         source = edition?.text("key"),

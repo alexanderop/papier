@@ -4,7 +4,7 @@ import io.github.alexanderop.papier.core.*
 import io.github.alexanderop.papier.feature.find.Candidate
 import io.github.alexanderop.papier.feature.library.*
 
-fun Candidate.asSeed() = Book("", title, authors, edition, subjects, description, work, firstPublished)
+fun Candidate.asSeed() = Book("", title, authors, edition, subjects, description, work, firstPublished, kind = kind)
 
 internal fun showSeries(model: Model, sheet: Sheet.Track, env: Env): Next {
     val isbn = sheet.seed.edition.isbn?.let(::isbn13)
@@ -69,7 +69,9 @@ internal fun trackSeries(model: Model, msg: Msg.Books.Track, env: Env): Next {
         if (known?.volume?.group?.let { it != group } == true) return model.only(say("This edition is already tracked in another series"))
         val source = match?.takeIf { it.id.isNotEmpty() } ?: known ?: match ?: Book("", clean("$name $number", MAX_TITLE), seed.authors,
             Edition(format = seed.edition.format, publisher = seed.edition.publisher, language = seed.edition.language))
-        val book = if (source.id.isEmpty()) source.copy(id = env.newId(), added = env.now) else source
+        val inferred = seed.kind ?: subjectKind(seed.subjects)
+        val book = if (source.id.isEmpty()) source.copy(id = env.newId(), added = env.now,
+            kind = inferred ?: source.kind ?: subjectKind(source.subjects)) else source
         if (!used.add(book.id)) return model.only(say("Check the volume numbers"))
         val volume = Volume(group, name, number, book.volume?.owned ?: false)
         updated[book.id] = (if (number <= msg.through) book.readBefore(env) else book).copy(volume = volume)
@@ -119,4 +121,5 @@ private fun Book.withEdition(match: Book) = copy(
     ),
     work = work ?: match.work,
     description = description ?: match.description,
+    kind = kind ?: match.kind ?: subjectKind(match.subjects),
 )

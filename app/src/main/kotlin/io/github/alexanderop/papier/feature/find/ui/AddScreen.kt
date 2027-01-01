@@ -97,7 +97,9 @@ private fun Result(book: Candidate, owned: Boolean, onClick: () -> Unit) {
 /** A catalogue's book before it is added: enough to see it is the right one, and where to put it. */
 @Composable
 internal fun PreviewSheet(sheet: Sheet.Preview, dispatch: (Msg) -> Unit) {
-    val book = sheet.book
+    val candidate = sheet.book
+    var selectedKind by rememberSaveable(candidate.title, candidate.edition.isbn) { mutableStateOf<BookKind?>(null) }
+    val book = candidate.copy(kind = selectedKind ?: candidate.kind)
     AppSheet("Is this the one?", { dispatch(Msg.Nav.CloseSheet) }) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             BookCover(book.title, book.authors.joinToString(", "), book.edition.cover, Modifier.width(104.dp))
@@ -108,6 +110,8 @@ internal fun PreviewSheet(sheet: Sheet.Preview, dispatch: (Msg) -> Unit) {
                 book.edition.publisher?.let { TileNote(it) }
             }
         }
+        ChipChoice("Type", BookKind.entries, book.kind ?: subjectKind(book.subjects) ?: BookKind.BOOK,
+            { it.label }, { choice -> if (choice != null) selectedKind = choice })
         PrimaryButton("Want to read", { dispatch(Msg.Books.Add(book, Shelf.WANT)) }, Modifier.fillMaxWidth(), Icons.Bookmark)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton("Start reading", { dispatch(Msg.Books.Add(book, Shelf.READING)) }, Modifier.weight(1f), Icons.Book)

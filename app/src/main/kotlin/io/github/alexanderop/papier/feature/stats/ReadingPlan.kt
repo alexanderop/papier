@@ -1,6 +1,7 @@
 package io.github.alexanderop.papier.feature.stats
 
 import io.github.alexanderop.papier.core.Book
+import io.github.alexanderop.papier.core.countsForYearGoal
 import io.github.alexanderop.papier.core.Format
 import io.github.alexanderop.papier.core.counted
 import io.github.alexanderop.papier.core.parseDay
@@ -56,7 +57,8 @@ fun readingPlan(books: List<Book>, goals: Goals, today: String): ReadingPlan? {
     val weekEnd = minOf(yearEnd, date.plusDays((7 - date.dayOfWeek.value).toLong()))
     fun days(from: LocalDate, to: LocalDate) = ChronoUnit.DAYS.between(from, to).toInt() + 1
     val start = weekStart.toString()
-    val done = finished(books)
+    val goalBooks = books.filter { it.countsForYearGoal }
+    val done = finished(goalBooks)
     val completed = done.count { it.reading.ended?.let { day -> day in yearStart.toString()..today } == true }
     val beforeWeek = done.count { it.reading.ended?.let { day -> day >= yearStart.toString() && day < start } == true }
     val history = done.filter { it.reading.ended?.let { day -> day < start } != false }
@@ -73,7 +75,7 @@ fun readingPlan(books: List<Book>, goals: Goals, today: String): ReadingPlan? {
     val remaining = (goal - beforeWeek).coerceAtLeast(0)
     // Give unfinished books their earned share at the start of the week. Use the reading as it was then,
     // even if it is finished later in the week. A percentage of a book is not reported as pages read.
-    val partial = books.flatMap { book ->
+    val partial = goalBooks.flatMap { book ->
         book.readings.filter { it.outcome == null || it.ended?.let { day -> day >= start } == true }.mapNotNull { reading ->
             val length = (reading.length ?: book.edition.length)?.takeIf { it > 0 } ?: return@mapNotNull null
             val progress = position(reading.copy(entries = reading.entries.filter { it.day < start }))
@@ -82,7 +84,7 @@ fun readingPlan(books: List<Book>, goals: Goals, today: String): ReadingPlan? {
     }.sortedDescending().take(remaining).sum()
     val estimate = (remaining - partial).coerceAtLeast(0.0) * typical
     val target = if (reached) 0 else ceil(estimate * days(weekStart, weekEnd) / days(weekStart, yearEnd)).toInt()
-    val reads = readingDays(books)
+    val reads = readingDays(goalBooks)
     fun amount(from: String, to: String, includeEnd: Boolean = true): Int {
         val entries = reads.filterKeys { it >= from && (if (includeEnd) it <= to else it < to) }.values
         val sum = if (goals.unit == GoalUnit.PAGES) entries.sumOf { it.pages.toLong() } else entries.sumOf { it.seconds } / 60
@@ -98,6 +100,6 @@ fun readingPlan(books: List<Book>, goals: Goals, today: String): ReadingPlan? {
 
 /** A slot is one finished reading (including rereads), an empty place until the goal, or an extra finished book. */
 fun bookshelf(books: List<Book>, year: Int, goal: Int?): List<Finished?> {
-    val done = finished(books).filter { it.reading.ended?.take(4) == year.toString() }.asReversed()
+    val done = finished(books).filter { it.book.countsForYearGoal && it.reading.ended?.take(4) == year.toString() }.asReversed()
     return List(maxOf(done.size, goal ?: 0)) { done.getOrNull(it) }
 }

@@ -1,5 +1,6 @@
 package io.github.alexanderop.papier.screens
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -273,6 +274,58 @@ class FlowsScreenTest {
         screen.has("Did not finish", "Madeline Miller")
         screen.back()
         screen.has("Sort: Title")
+    }
+
+    @Test fun `classify manga from the edit screen and filter without changing its reading`() {
+        screen.tap("Search by title")
+        screen.tap("Write it down yourself")
+        field("Title", "A Manga Volume")
+        screen.tap("Manga")
+        screen.find("Manga").assertIsSelected()
+        screen.tap("Pages")
+        field("Pages", "200")
+        screen.tap("Subjects, separated by commas")
+        field("Subjects, separated by commas", "Fantasy")
+        screen.tap("Add to library")
+        screen.tap("Start reading")
+        screen.tap("Finish")
+        screen.tap("Finish book")
+        val saved = persistedState().books.single()
+        assertEquals(io.github.alexanderop.papier.core.BookKind.MANGA, saved.kind)
+        screen.back()
+        screen.back()
+        screen.tab("Stats")
+        screen.has("0 books finished", "1 manga volume · 0 comics finished")
+        screen.tab("Library")
+        screen.tap("Manga · 1")
+        screen.has("1 manga volume", "A Manga Volume")
+        screen.tap("Books · 0")
+        screen.has("No book here")
+        screen.tap("Show all books")
+        screen.tap("Filters")
+        screen.tap("E-book")
+        screen.tap("Done")
+        screen.has("No book here")
+        screen.tap("Filters (1)")
+        screen.tap("Clear filters")
+        screen.tap("Fantasy")
+        screen.tap("Done")
+        screen.has("A Manga Volume")
+        screen.tap("A Manga Volume")
+        screen.tap("More options")
+        screen.tap("Edit book")
+        screen.find("Manga").assertIsSelected()
+        screen.tap("Book")
+        screen.find("Book").assertIsSelected()
+        // The finish Undo is still visible; saving must be possible immediately.
+        screen.has("Finished “A Manga Volume”")
+        screen.tap("Save book")
+        screen.has("Read it again")
+        assertEquals(saved.readings, persistedState().books.single().readings)
+        assertEquals(io.github.alexanderop.papier.core.BookKind.BOOK, persistedState().books.single().kind)
+        screen.back()
+        screen.tab("Stats")
+        screen.has("1 book finished")
     }
 
     @Test @Fixture("reader") fun `a book joins a new collection and is deleted with a way back`() {

@@ -1,5 +1,6 @@
 package io.github.alexanderop.papier.feature.find
 
+import io.github.alexanderop.papier.core.BookKind
 import io.github.alexanderop.papier.core.Edition
 import io.github.alexanderop.papier.core.MAX_LENGTH
 import kotlinx.serialization.Serializable
@@ -16,6 +17,7 @@ data class Candidate(
     val firstPublished: Int? = null,
     /** The edition's record in Open Library (`/books/OL32663508M`): where the exact length is. */
     val source: String? = null,
+    val kind: BookKind? = null,
 )
 
 /** The rest of a [Candidate], from the edition's and the work's own records. */
@@ -29,6 +31,10 @@ fun Candidate.with(details: Details): Candidate = copy(
 /** Fill gaps from the same ISBN without losing the edition title, cover or work links. */
 fun Candidate.supplementedBy(local: Candidate): Candidate = copy(
     authors = authors.ifEmpty { local.authors },
+    kind = when {
+        kind == BookKind.MANGA || local.kind == BookKind.MANGA -> BookKind.MANGA
+        else -> kind ?: local.kind
+    },
     edition = edition.copy(
         cover = edition.cover ?: local.edition.cover,
         language = edition.language ?: local.edition.language,

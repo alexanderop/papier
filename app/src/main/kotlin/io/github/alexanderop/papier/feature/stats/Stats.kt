@@ -1,6 +1,9 @@
 package io.github.alexanderop.papier.feature.stats
 
 import io.github.alexanderop.papier.core.Book
+import io.github.alexanderop.papier.core.BookKind
+import io.github.alexanderop.papier.core.countsForYearGoal
+import io.github.alexanderop.papier.core.readingKind
 import io.github.alexanderop.papier.core.Format
 import io.github.alexanderop.papier.core.Outcome
 import io.github.alexanderop.papier.core.Reading
@@ -24,7 +27,7 @@ fun finished(books: List<Book>): List<Finished> =
         .sortedByDescending { it.reading.ended.orEmpty() }
 
 /** One bar of the year: a month, or a whole year when every year is shown. */
-data class Bar(val label: String, val name: String, val books: Int, val pages: Int)
+data class Bar(val label: String, val name: String, val books: Int, val pages: Int, val manga: Int = 0, val comics: Int = 0)
 
 data class Named(val name: String, val count: Int)
 
@@ -48,6 +51,9 @@ data class Stats(
     val formats: List<Named>,
 ) {
     val empty: Boolean get() = finished.isEmpty() && activeDays == 0
+    val booksFinished: Int get() = finished.count { it.book.countsForYearGoal }
+    val mangaFinished: Int get() = finished.count { it.book.readingKind == BookKind.MANGA }
+    val comicsFinished: Int get() = finished.count { it.book.readingKind == BookKind.COMIC }
 }
 
 private val MONTHS = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
@@ -63,11 +69,18 @@ fun statsOf(books: List<Book>, year: Int?): Stats {
     val done = finished(books).filter { year == null || yearOf(it.reading.ended) == year }
     val days = readingDays(books).filterKeys { year == null || yearOf(it) == year }
     val rated = done.mapNotNull { it.reading.rating }
+    fun bar(label: String, name: String, matches: (String) -> Boolean): Bar {
+        val completed = done.filter { it.reading.ended?.let(matches) == true }
+        return Bar(label, name, completed.count { it.book.countsForYearGoal },
+            days.filterKeys(matches).values.sumOf { it.pages },
+            completed.count { it.book.readingKind == BookKind.MANGA },
+            completed.count { it.book.readingKind == BookKind.COMIC })
+    }
     val bars = if (year != null) MONTHS.mapIndexed { index, name ->
         val prefix = "$year-${(index + 1).toString().padStart(2, '0')}"
-        Bar(name.take(1), name, done.count { it.reading.ended?.startsWith(prefix) == true }, days.filterKeys { it.startsWith(prefix) }.values.sumOf { it.pages })
+        bar(name.take(1), name) { it.startsWith(prefix) }
     } else (days.keys.mapNotNull(::yearOf) + done.mapNotNull { yearOf(it.reading.ended) }).distinct().sorted().takeLast(MAX_YEAR_BARS).map { one ->
-        Bar("'${(one % 100).toString().padStart(2, '0')}", "$one", done.count { yearOf(it.reading.ended) == one }, days.filterKeys { yearOf(it) == one }.values.sumOf { it.pages })
+        bar("'${(one % 100).toString().padStart(2, '0')}", "$one") { yearOf(it) == one }
     }
     fun ranked(names: List<String>, most: Int) =
         names.groupingBy { it }.eachCount().map { Named(it.key, it.value) }.sortedWith(compareByDescending<Named> { it.count }.thenBy { it.name }).take(most)
@@ -121,7 +134,7 @@ data class YearProgress(val done: Int, val goal: Int, val expected: Int) {
 fun yearProgress(books: List<Book>, goal: Int?, today: String): YearProgress? {
     if (goal == null) return null
     val date = parseDay(today) ?: return null
-    val done = finished(books).count { yearOf(it.reading.ended) == date.year }
+    val done = finished(books).count { it.book.countsForYearGoal && yearOf(it.reading.ended) == date.year }
     return YearProgress(done, goal, goal * date.dayOfYear / date.lengthOfYear())
 }
 
@@ -161,7 +174,9 @@ fun calendar(books: List<Book>, year: Int, today: String): List<List<Square?>> {
 fun recapText(stats: Stats): String = buildList {
     add(if (stats.year == null) "My reading so far" else "My ${stats.year} in books")
     add("")
-    add("${counted(stats.finished.size, "book")} finished")
+    add("${counted(stats.booksFinished, "book")} finished")
+    if (stats.mangaFinished > 0) add("${counted(stats.mangaFinished, "manga volume")} finished")
+    if (stats.comicsFinished > 0) add("${counted(stats.comicsFinished, "comic")} finished")
     if (stats.pages > 0) add("${counted(stats.pages, "page")} read")
     if (stats.seconds >= 60) add("${durationText(stats.seconds)} with a book")
     if (stats.longestStreak > 1) add("Longest streak: ${counted(stats.longestStreak, "day")}")
